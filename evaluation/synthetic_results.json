@@ -1,0 +1,152 @@
+{
+  "dataset": "Controlled synthetic fixtures only. This is not a field accuracy estimate.",
+  "ground_truth": [
+    {
+      "document": "Draft DPR Main Report R1.pdf",
+      "page": 1,
+      "parameter": "Design traffic – Main carriageway (flexible)",
+      "expected": 35,
+      "actual": [
+        35.0
+      ]
+    },
+    {
+      "document": "Draft DPR Main Report R1.pdf",
+      "page": 1,
+      "parameter": "Design length of project highway",
+      "expected": 12500,
+      "actual": [
+        12500.0
+      ]
+    },
+    {
+      "document": "Draft DPR Main Report R1.pdf",
+      "page": 1,
+      "parameter": "Total service road length",
+      "expected": 1500,
+      "actual": [
+        1500.0
+      ]
+    },
+    {
+      "document": "Schedule A R1.pdf",
+      "page": 1,
+      "parameter": "Design traffic – Main carriageway (flexible)",
+      "expected": 50,
+      "actual": [
+        50.0
+      ]
+    },
+    {
+      "document": "Schedule A R1.pdf",
+      "page": 1,
+      "parameter": "Design length of project highway",
+      "expected": 12550,
+      "actual": [
+        12550.0
+      ]
+    },
+    {
+      "document": "Schedule A R1.pdf",
+      "page": 1,
+      "parameter": "Total service road length",
+      "expected": 1500,
+      "actual": [
+        1500.0
+      ]
+    },
+    {
+      "document": "Schedule B R1.pdf",
+      "page": 1,
+      "parameter": "Design traffic – Main carriageway (flexible)",
+      "expected": 50,
+      "actual": [
+        50.0
+      ]
+    },
+    {
+      "document": "Schedule B R1.pdf",
+      "page": 1,
+      "parameter": "Design length of project highway",
+      "expected": 12550,
+      "actual": [
+        12550.0
+      ]
+    },
+    {
+      "document": "Schedule B R1.pdf",
+      "page": 1,
+      "parameter": "Total service road length",
+      "expected": 1500,
+      "actual": [
+        1500.0
+      ]
+    }
+  ],
+  "extraction": {
+    "matches": 9,
+    "extra": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "synthetic_entity_labels": {
+    "matches": 3,
+    "extra": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "discrepancy_detection": {
+    "matches": 3,
+    "extra": 0,
+    "missed": 0,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "false_positive_rate": 0.0,
+  "evidence_page_checks": {
+    "passed": 9,
+    "total": 9
+  },
+  "quantity_m3": {
+    "expected": 6000,
+    "actual": 6000.0
+  },
+  "boq_computed_inr": {
+    "expected": [
+      175000,
+      60000,
+      0
+    ],
+    "actual": [
+      175000.0,
+      60000.0,
+      0.0
+    ]
+  },
+  "processing": {
+    "ingest_seconds": 3.9147000000000003,
+    "validation_seconds": 0.21
+  },
+  "baseline": {
+    "direct_comparison": {
+      "matches": 3,
+      "extra": 0,
+      "missed": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "basic_search": {
+      "source_passes": 9,
+      "queries": 9,
+      "dependency_edges": 0
+    },
+    "rule_only_checks_on_cross_document_cases": 0,
+    "provenance": {
+      "source_edges": 11,
+      "dependency_edges": 4
+    }
+  },
+  "human_review_agreement": null
+}

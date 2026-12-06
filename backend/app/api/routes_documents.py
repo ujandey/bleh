@@ -9,7 +9,7 @@ import fitz
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.api.deps import APIError, current_user, get_project, require_role
@@ -20,10 +20,11 @@ from app.models import (
     Page, ProcessingJob, Project, ReviewQueueItem, User, ValidationRun,
 )
 from app.services.audit.hashchain import record_event
+from app.services.extraction.pdf import serial_pdf_access
 from app.services.extraction.xlsx import addr, load_workbook_model
 from app.services.ingestion.classifier import TYPES
 from app.services.ingestion.pipeline import IngestionError, register_document
-from app.workers.jobs import enqueue_ingest
+from app.workers.jobs import enqueue_ingest, enqueue_validation
 
 router = APIRouter(prefix="/api", tags=["projects & documents"])
 
@@ -35,6 +36,7 @@ class ProjectIn(BaseModel):
     location: str | None = Field(default=None, max_length=300)
     description: str | None = Field(default=None, max_length=4000)
     reference_date: str | None = Field(default=None, pattern=r"^\d{4}(-\d{2}(-\d{2})?)?$")
+    is_synthetic: bool = False
 
 
 def project_dict(p: Project, db: Session) -> dict:
@@ -83,18 +85,36 @@ def get_project_detail(p: Project = Depends(get_project), db: Session = Depends(
 @router.delete("/projects/{project_id}")
 def delete_project(p: Project = Depends(get_project), db: Session = Depends(get_db), user: User = Depends(require_role("admin"))):
     """Data deletion control: removes the project, its extracted data and its stored files (if not shared)."""
-    paths = [Path(d.storage_path) for d in p.documents]
+    _require_idle(db, p.id)
+    paths = {Path(d.storage_path): d.sha256 for d in p.documents}
     pid, name = p.id, p.name
     db.delete(p)
     db.commit()
     removed = 0
-    for path in paths:
+    for path, digest in paths.items():
         still_used = db.execute(select(func.count(Document.id)).where(Document.storage_path == str(path))).scalar_one()
         if not still_used and path.exists():
             path.unlink()
+            _remove_cache(digest)
             removed += 1
     record_event(db, "PROJECT_DELETED", {"project_id": pid, "name": name, "files_removed": removed}, actor=user.username, project_id=pid)
     return {"deleted": pid, "files_removed": removed}
+
+
+def _require_idle(db: Session, project_id: int):
+    active = db.scalar(select(ProcessingJob.id).where(
+        ProcessingJob.project_id == project_id,
+        ProcessingJob.status.in_(["QUEUED", "RUNNING"]),
+    ).limit(1))
+    if active:
+        raise APIError(409, "processing_active", "Wait for background processing before deleting audit data.")
+
+
+def _remove_cache(digest: str):
+    root = get_settings().cache_dir
+    for path in root.rglob(f"{digest}*"):
+        if path.is_file():
+            path.unlink(missing_ok=True)
 
 
 @router.post("/projects/{project_id}/documents", status_code=202)
@@ -163,11 +183,19 @@ def reprocess(document_id: int, db: Session = Depends(get_db), user: User = Depe
 @router.delete("/documents/{document_id}")
 def delete_document(document_id: int, db: Session = Depends(get_db), user: User = Depends(require_role("admin"))):
     d = _doc(db, document_id)
-    pid = d.project_id
+    pid, digest, file_path = d.project_id, d.sha256, d.storage_path
+    _require_idle(db, pid)
+    affected = select(FindingEvidence.finding_id).join(
+        EvidenceReference, FindingEvidence.evidence_id == EvidenceReference.id
+    ).where(EvidenceReference.document_id == document_id)
+    db.execute(update(Finding).where(Finding.id.in_(affected)).values(is_active=False))
     db.delete(d)
+    record_event(db, "DOCUMENT_DELETED", {"document_id": document_id}, actor=user.username, project_id=pid, commit=False)
     db.commit()
-    record_event(db, "DOCUMENT_DELETED", {"document_id": document_id}, actor=user.username, project_id=pid)
-    return {"deleted": document_id}
+    if not db.scalar(select(func.count(Document.id)).where(Document.storage_path == file_path)):
+        Path(file_path).unlink(missing_ok=True)
+        _remove_cache(digest)
+    return {"deleted": document_id, "job_id": enqueue_validation(pid, actor=user.username)}
 
 
 @router.get("/documents/{document_id}/pages/{page_no}")
@@ -196,17 +224,23 @@ def page_detail(document_id: int, page_no: int, db: Session = Depends(get_db)):
 
 
 @router.get("/documents/{document_id}/pages/{page_no}/image")
+@serial_pdf_access
 def page_image(document_id: int, page_no: int, zoom: float = Query(1.5, ge=0.3, le=4.0),
                highlight: str | None = Query(None, description="x0,y0,x1,y1 in PDF points; ';' separated for several"),
                db: Session = Depends(get_db)):
     d = _doc(db, document_id)
     if d.file_format != "pdf":
         raise APIError(415, "not_renderable", "only PDF pages are rendered as images; use the page text/table view")
-    cache = get_settings().cache_dir / "pages" / f"{d.sha256}_{page_no}_{zoom:.2f}.png"
+    if highlight and len(highlight) > 4096:
+        raise APIError(422, "invalid_highlight", "Highlight coordinates exceed the allowed size.")
+    zoom = round(zoom, 2)
     with fitz.open(d.storage_path) as pdf:
         if not 1 <= page_no <= pdf.page_count:
             raise APIError(404, "not_found", f"page {page_no} out of range")
         page = pdf[page_no - 1]
+        max_pixels = 18_000_000
+        zoom = min(zoom, (max_pixels / (page.rect.width * page.rect.height)) ** .5)
+        cache = get_settings().cache_dir / "pages" / f"{d.sha256}_{page_no}_{zoom:.5f}.png"
         if not cache.exists():
             cache.parent.mkdir(parents=True, exist_ok=True)
             page.get_pixmap(matrix=fitz.Matrix(zoom, zoom)).save(str(cache))
@@ -231,6 +265,7 @@ def page_image(document_id: int, page_no: int, zoom: float = Query(1.5, ge=0.3, 
 
 
 @router.get("/documents/{document_id}/search")
+@serial_pdf_access
 def search_document(document_id: int, q: str = Query(min_length=2, max_length=200), db: Session = Depends(get_db)):
     d = _doc(db, document_id)
     hits = []
@@ -240,6 +275,8 @@ def search_document(document_id: int, q: str = Query(min_length=2, max_length=20
             hits.append({"page_no": pg.page_no, "label": pg.label, "snippet": text[max(0, m.start() - 60): m.end() + 60].replace("\n", " ")})
             if len(hits) >= 200:
                 break
+        if len(hits) >= 200:
+            break
     boxes = {}
     if d.file_format == "pdf" and hits:
         with fitz.open(d.storage_path) as pdf:

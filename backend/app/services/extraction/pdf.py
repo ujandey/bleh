@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import collections
 import re
+from functools import wraps
 from pathlib import Path
+from threading import RLock
 
 import fitz  # PyMuPDF
 
@@ -18,6 +20,16 @@ log = get_logger(__name__)
 DRAWING_DOC_TYPES = {"PLAN_PROFILE_DRAWING", "ROAD_FURNITURE_DRAWING", "TCS_DRAWING", "GAD_DRAWING"}
 _HEADING_RX = re.compile(r"^\s*(\d+(\.\d+){0,4}\.?|[A-Z]\.|\([a-z]\)|Table\s+\d|Annex|Schedule)\s*\S", re.I)
 _WS = re.compile(r"\s+")
+_pdf_lock = RLock()
+
+
+def serial_pdf_access(function):
+    """PyMuPDF operations share one lock across API and extraction threads."""
+    @wraps(function)
+    def run(*args, **kwargs):
+        with _pdf_lock:
+            return function(*args, **kwargs)
+    return run
 
 
 def _norm(s: str) -> str:
@@ -40,6 +52,7 @@ def _running_blocks(doc: fitz.Document, sample: int = 60) -> set[str]:
     return {t for t, c in counter.items() if c >= max(3, 0.4 * n)}
 
 
+@serial_pdf_access
 def extract_pdf(path: Path, doc_type: str = "OTHER", *, extract_tables: bool = True,
                 progress_cb=None) -> DocumentContent:
     settings = get_settings()
@@ -75,25 +88,34 @@ def extract_pdf(path: Path, doc_type: str = "OTHER", *, extract_tables: bool = T
         # Scanned page: (almost) no text layer but has images -> OCR.
         if len(text.strip()) < 25 and page.get_images():
             pd.is_scanned = True
-            pix = page.get_pixmap(dpi=200)
-            res = ocr_image_bytes(pix.tobytes("png"))
+            if settings.ocr_engine == "none":
+                res = {"available": False}
+            else:
+                pix = page.get_pixmap(dpi=200)
+                res = ocr_image_bytes(pix.tobytes("png"))
             if res["available"]:
                 pd.text = res["text"]
                 pd.ocr_confidence = res["mean_confidence"]
                 scale = 72.0 / 200.0
                 for ln in res["lines"]:
                     x0, y0, x1, y1 = (v * scale for v in ln["bbox_px"])
-                    pd.blocks.append(TextBlock((x0, y0, x1, y1), ln["text"]))
+                    rect = fitz.Rect(x0, y0, x1, y1) * page.derotation_matrix
+                    pd.blocks.append(TextBlock(tuple(rect), ln["text"]))
                     if ln["confidence"] < settings.ocr_min_confidence:
                         pd.low_confidence_lines.append({"text": ln["text"], "confidence": ln["confidence"],
-                                                        "bbox": [x0, y0, x1, y1]})
+                                                        "bbox": list(rect)})
             else:
                 content.warnings.append(f"page {i + 1}: scanned page, OCR engine unavailable — manual verification required")
         content.pages.append(pd)
 
-        if extract_tables and not is_drawing and page.rect.width <= 1100:
+        if extract_tables and not is_drawing and page.cropbox.width <= 1100:
+            rotation = page.rotation
             try:
-                tabs = page.find_tables().tables
+                if rotation:
+                    page.set_rotation(0)
+                # Preserve ruled geometry for rotated vector pages. The layout model
+                # can infer extra empty columns from the spacing between glyphs.
+                tabs = page.find_tables(use_layout=not rotation).tables
             except Exception as exc:  # pragma: no cover
                 content.warnings.append(f"page {i + 1}: table extraction failed ({exc})")
                 tabs = []
@@ -110,6 +132,8 @@ def extract_pdf(path: Path, doc_type: str = "OTHER", *, extract_tables: bool = T
                 heading = _heading_for(blocks, t.bbox, running) or (prev_tail if t.bbox[1] < 140 else None)
                 content.tables.append(TableData(page_no=i + 1, index=ti, rows=rows, heading=heading,
                                                 bbox=tuple(round(v, 1) for v in t.bbox), cell_bboxes=cell_bboxes))
+            if rotation:
+                page.set_rotation(rotation)
         prev_tail = _tail_text(blocks, running)
         if progress_cb and (i % 5 == 0 or i == doc.page_count - 1):
             progress_cb((i + 1) / doc.page_count)
@@ -142,6 +166,7 @@ def _tail_text(blocks: list[TextBlock], running: set[str]) -> str:
     return _norm(keep[-1].text)[:300] if keep else ""
 
 
+@serial_pdf_access
 def page_count(path: Path) -> int:
     with fitz.open(path) as d:
         return d.page_count

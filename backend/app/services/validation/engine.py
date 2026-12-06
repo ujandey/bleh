@@ -22,6 +22,7 @@ from app.services.boq.audit import check_boq, check_cost_identities, check_workb
 from app.services.compliance.engine import check_compliance
 from app.services.graph.builder import build_graph
 from app.services.integrity.checks import check_approvals, check_rate_vintage
+from app.services.ingestion.classifier import revision_number
 from app.services.quantity.reconstruction import check_pavement_alternative, check_reconstruction
 from app.services.revisions.compare import check_revisions
 from app.services.risk.propagation import propagate, seeds_from_findings
@@ -44,6 +45,20 @@ def _project_year(project: Project, docs: dict[int, Document]) -> int | None:
     return max(years) if years else None
 
 
+def _comparison_documents(docs):
+    families = defaultdict(list)
+    for document in docs.values():
+        families[document.family_key].append(document)
+    current = dict(docs)
+    for family in families.values():
+        numbers = [revision_number(d.revision_label) for d in family]
+        if len(family) > 1 and None not in numbers and len(set(numbers)) == len(numbers):
+            for document, number in zip(family, numbers):
+                if number != max(numbers):
+                    current.pop(document.id)
+    return current
+
+
 def run_validation(db: Session, project_id: int, actor: str = "system", progress_cb=None) -> ValidationRun:
     settings = get_settings()
     project = db.get(Project, project_id)
@@ -55,10 +70,12 @@ def run_validation(db: Session, project_id: int, actor: str = "system", progress
     t0 = time.time()
     docs = {d.id: d for d in db.execute(select(Document).where(Document.project_id == project_id,
                                                                Document.status == "PROCESSED")).scalars()}
-    claims = list(db.execute(select(ExtractedClaim).where(ExtractedClaim.project_id == project_id)).scalars())
+    claims = list(db.execute(select(ExtractedClaim).where(ExtractedClaim.document_id.in_(docs))).scalars())
     tables = list(db.execute(select(ExtractedTable).where(ExtractedTable.document_id.in_(docs.keys()))).scalars()) if docs else []
     pages = list(db.execute(select(Page).where(Page.document_id.in_(docs.keys()))).scalars()) if docs else []
-    items = list(db.execute(select(BOQItem).where(BOQItem.project_id == project_id)).scalars())
+    items = list(db.execute(select(BOQItem).where(BOQItem.document_id.in_(docs))).scalars())
+    comparison_docs = _comparison_documents(docs)
+    comparison_claims = [c for c in claims if c.document_id in comparison_docs]
     tables_by_doc = defaultdict(list)
     for t in tables:
         tables_by_doc[t.document_id].append(t)
@@ -71,8 +88,9 @@ def run_validation(db: Session, project_id: int, actor: str = "system", progress
     out = CheckOutput()
     module_errors = {}
     modules = [
-        ("cross_document", lambda: check_cross_document(claims, docs, settings)),
-        ("structures", lambda: check_structures(claims, docs, settings.structure_match_window_m)),
+        ("cross_document", lambda: check_cross_document(comparison_claims, comparison_docs, settings)),
+        ("structures", lambda: check_structures(comparison_claims, comparison_docs, settings.structure_match_window_m,
+                                                 settings.chainage_tolerance_m)),
         ("tables", lambda: check_tables(tables_by_doc, docs)),
         ("boq", lambda: check_boq(items, docs)),
         ("cost_identities", lambda: check_cost_identities(claims, docs)),
@@ -82,7 +100,10 @@ def run_validation(db: Session, project_id: int, actor: str = "system", progress
         ("revisions", lambda: check_revisions(docs, claims, items, texts)),
         ("approvals", lambda: check_approvals([p for p in pages if docs[p.document_id].file_format != "xlsx"], docs)),
         ("rate_vintage", lambda: check_rate_vintage([p for p in pages if docs[p.document_id].file_format != "xlsx"], docs, year)),
-        ("compliance", lambda: check_compliance(claims, docs, tables, [p for p in pages if docs[p.document_id].file_format != "xlsx"], year)),
+        ("compliance", lambda: check_compliance(comparison_claims, comparison_docs,
+                                                 [t for t in tables if t.document_id in comparison_docs],
+                                                 [p for p in pages if p.document_id in comparison_docs
+                                                  and docs[p.document_id].file_format != "xlsx"], year)),
     ]
     timings = {}
     for i, (name, fn) in enumerate(modules):
@@ -99,7 +120,8 @@ def run_validation(db: Session, project_id: int, actor: str = "system", progress
 
     # ---------------- persist findings (upsert by fingerprint)
     existing = {f.fingerprint: f for f in db.execute(select(Finding).where(Finding.project_id == project_id)
-                                                     .options(selectinload(Finding.evidence))).scalars()}
+                .with_for_update().options(selectinload(Finding.evidence)
+                .selectinload(FindingEvidence.evidence_ref))).scalars()}
     max_code = max([int(f.code.split("-")[1]) for f in existing.values()] or [0])
     seen_fp = set()
     key_to_finding: dict[str, Finding] = {}
@@ -116,6 +138,20 @@ def run_validation(db: Session, project_id: int, actor: str = "system", progress
                         is_synthetic=project.is_synthetic)
             db.add(f)
         else:
+            prior_sources = {(e.evidence_ref.document_id, e.evidence_ref.page_no, e.evidence_ref.location_ref,
+                              e.evidence_ref.excerpt, e.role) for e in f.evidence}
+            new_sources = {(e.document_id, e.page_no, e.location_ref, e.excerpt, e.role) for e in fd.evidence}
+            if f.reviewer_status != "NEW" and (
+                f.description != fd.description or prior_sources != new_sources
+                or f.rule_ref != _jsonable(fd.rule_ref) or f.calculation != _jsonable(fd.calculation)
+            ):
+                previous = f.reviewer_status
+                f.reviewer_status = "NEEDS_MORE_EVIDENCE"
+                f.reviewer_comment = "Evidence or calculation changed in the latest validation. Re-review required."
+                f.resolution = None
+                record_event(db, "FINDING_EVIDENCE_CHANGED", {"finding_id": f.id, "run_id": run.id,
+                                                             "from": previous, "to": f.reviewer_status},
+                             project_id=project_id, commit=False)
             f.evidence.clear()
         f.run_id, f.check_key, f.title, f.finding_class, f.category = run.id, fd.check_key, fd.title[:395], fd.finding_class, fd.category
         if f.reviewer_status == "NEW" or not (f.resolution or "").startswith("severity set by reviewer"):
@@ -149,9 +185,10 @@ def run_validation(db: Session, project_id: int, actor: str = "system", progress
     for r in out.results:
         if r.check_family == "CROSS_DOC":
             status_by_group[r.check_key] = {"CONSISTENT": "CORROBORATED", "INCONSISTENT": "CONFLICT",
-                                            "NOT_ENOUGH_DATA": "SINGLE_SOURCE"}.get(r.status, "UNVALIDATED")
+                                            "NOT_ENOUGH_DATA": "SINGLE_SOURCE", "REVIEW_REQUIRED": "REVIEW_REQUIRED"}.get(r.status, "UNVALIDATED")
     for c in claims:
-        c.validation_status = status_by_group.get(f"xdoc:{c.entity_key}:{c.parameter}", c.validation_status if c.validation_status != "UNVALIDATED" else "NOT_COMPARED")
+        c.validation_status = (status_by_group.get(f"xdoc:{c.entity_key}:{c.parameter}", "NOT_COMPARED")
+                               if c.document_id in comparison_docs else "SUPERSEDED")
 
     # ---------------- calculations
     db.execute(delete(Quantity).where(Quantity.project_id == project_id))

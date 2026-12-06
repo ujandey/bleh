@@ -17,7 +17,7 @@ from app.database.session import SessionLocal
 from app.models import ProcessingJob
 
 log = get_logger(__name__)
-_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="rakshak-job")
+_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="rakshak-job")
 _validate_lock = threading.Lock()
 _pending_validation: set[int] = set()
 SYNC_MODE = False  # tests set this to run jobs inline
@@ -50,6 +50,7 @@ def _ingest_task(job_id: int, auto_validate: bool):
             enqueue_validation(project_id)
     except Exception as exc:  # pragma: no cover
         log.exception("ingest job %s failed", job_id)
+        db.rollback()
         try:
             _finish(db, db.get(ProcessingJob, job_id), "FAILED", str(exc))
         except Exception:
@@ -70,7 +71,8 @@ def _validate_task(job_id: int, actor: str):
             job.progress = p
             db.commit()
         run = run_validation(db, job.project_id, actor=actor, progress_cb=hook)
-        _finish(db, job, "COMPLETED", f"run {run.id}: {run.stats.get('findings')} findings")
+        _finish(db, job, "COMPLETED" if run.status == "COMPLETED" else "FAILED",
+                f"run {run.id}: {run.stats.get('findings')} findings; {run.status}")
     except Exception as exc:
         log.exception("validation job %s failed", job_id)
         db.rollback()

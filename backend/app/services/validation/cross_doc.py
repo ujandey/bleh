@@ -91,15 +91,29 @@ def _check_cross_document(claims: list[ExtractedClaim], docs: dict[int, Document
                                                                    "sources": [claim_row(items[0], docs)]}))
             continue
         meta = param_meta(param)
+        units = {c.normalized_unit for c in items}
+        if len(units) != 1 or units == {None}:
+            out.results.append(ResultDraft("CROSS_DOC", f"xdoc:{entity}:{param}", meta["name"], "REVIEW_REQUIRED",
+                                           {"sources": [claim_row(c, docs) for c in items],
+                                            "note": "Normalized units differ or are missing."}))
+            continue
         obs = [Obs(c.normalized_value, c.confidence, docs[c.document_id].source_reliability, c.precision or 0.0, c)
                for c in items]
-        score, pairs = meci(obs, abs_tol=meta.get("tol", 0.0))
+        tolerance = meta.get("tol", 0.0)
+        if units == {"m"}:
+            if "chainage" in param:
+                tolerance = max(tolerance, settings.chainage_tolerance_m)
+            elif "length" in param or "distance" in param:
+                tolerance = max(tolerance, settings.length_tolerance_m)
+        score, pairs = meci(obs, abs_tol=tolerance)
         rows = [claim_row(c, docs) for c in items]
         key = f"xdoc:{entity}:{param}"
-        if score < settings.meci_review_threshold:
-            out.results.append(ResultDraft("CROSS_DOC", key, meta["name"], "CONSISTENT",
+        all_within = all(p.within_tolerance for p in pairs)
+        if all_within or score < settings.meci_review_threshold:
+            out.results.append(ResultDraft("CROSS_DOC", key, meta["name"], "CONSISTENT" if all_within else "REVIEW_REQUIRED",
                                            {"sources": rows, "meci": round(score, 4),
-                                            "note": "all values agree within rounding-aware tolerance"}))
+                                            "note": "Values agree within rounding-aware tolerance." if all_within else
+                                            "At least one pair is outside tolerance, but the weighted score is below the review threshold."}))
             continue
         # value clusters (values equal within tolerance belong together)
         clusters: list[list[int]] = []
@@ -131,7 +145,7 @@ def _check_cross_document(claims: list[ExtractedClaim], docs: dict[int, Document
             desc += f"\nLargest unreconciled difference: {fmt_inr(max_diff)}. This is a documentation inconsistency, not a measured loss."
         why = (f"Normalised values differ by {fmt_value(param, max_diff, unit) if 'chainage' not in param else f'{max_diff:g} m'} "
                f"(relative {top.d:.4%}); allowed tolerance for this pair is {top.abs_tol:g} {unit or ''} "
-               f"(rounding of printed values + engineering tolerance {meta.get('tol', 0)}). MECI = {score:,.2f} "
+               f"(rounding of printed values + engineering tolerance {tolerance:g}). MECI = {score:,.2f} "
                f"≥ review threshold {settings.meci_review_threshold}.")
         f = FindingDraft(
             check_family="CROSS_DOC", check_key=key, title=title,

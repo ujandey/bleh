@@ -22,7 +22,8 @@ def _norm_span(s: str | None) -> str:
     return " + ".join(f"{int(a)}x{float(b):g}" for a, b in parts)
 
 
-def check_structures(claims: list[ExtractedClaim], docs: dict[int, Document], window_m: float) -> CheckOutput:
+def check_structures(claims: list[ExtractedClaim], docs: dict[int, Document], window_m: float,
+                     chainage_tolerance_m: float = 0.5) -> CheckOutput:
     out = CheckOutput()
     loc: dict[str, dict[int, list[ExtractedClaim]]] = defaultdict(lambda: defaultdict(list))
     spans: dict[tuple[int, str], ExtractedClaim] = {}
@@ -45,11 +46,11 @@ def check_structures(claims: list[ExtractedClaim], docs: dict[int, Document], wi
         for d_id, cl in per_doc.items():
             vals = sorted({c.normalized_value: c for c in cl}.items())
             for (v1, c1), (v2, c2) in zip(vals, vals[1:]):
-                if 0 < v2 - v1 <= window_m:
+                if chainage_tolerance_m < v2 - v1 <= window_m:
                     out.findings.append(FindingDraft(
                         "STRUCTURE_MATCH", f"struct-intra:{d_id}:{stype}:{v1:.0f}:{v2:.0f}",
                         f"{tname} listed at two chainages ({fc(v1)} and {fc(v2)}) in the same document",
-                        VERIFIED, "Internal inconsistency", "MINOR",
+                        ANOMALY, "Nearby structure references", "MINOR",
                         f"{doc_label(docs[d_id])} lists what appears to be the same {tname.lower()} at {fc(v1)} "
                         f"({c1.location_ref}) and at {fc(v2)} ({c2.location_ref}) — {v2 - v1:g} m apart.",
                         f"Two {tname.lower()} entries within the {window_m:g} m match window of each other in one document.",
@@ -59,7 +60,7 @@ def check_structures(claims: list[ExtractedClaim], docs: dict[int, Document], wi
         doc_ids = sorted(per_doc)
         for i, a_id in enumerate(doc_ids):
             for b_id in doc_ids[i + 1:]:
-                _compare_pair(out, stype, tname, a_id, b_id, per_doc, spans, docs, window_m)
+                _compare_pair(out, stype, tname, a_id, b_id, per_doc, spans, docs, window_m, chainage_tolerance_m)
     return out
 
 
@@ -74,7 +75,7 @@ def _dedupe(cl: list[ExtractedClaim]) -> list[ExtractedClaim]:
     return outl
 
 
-def _compare_pair(out, stype, tname, a_id, b_id, per_doc, spans, docs, window_m):
+def _compare_pair(out, stype, tname, a_id, b_id, per_doc, spans, docs, window_m, chainage_tolerance_m):
     A, B = _dedupe(per_doc[a_id]), _dedupe(per_doc[b_id])
     da, db = doc_label(docs[a_id]), doc_label(docs[b_id])
     used_b = set()
@@ -90,7 +91,7 @@ def _compare_pair(out, stype, tname, a_id, b_id, per_doc, spans, docs, window_m)
         if best:
             used_b.add(best[1])
             matches.append((ca, best[2]))
-            if best[0] > 0.5:
+            if best[0] > chainage_tolerance_m:
                 loc_diffs.append((ca, best[2], best[0]))
     un_a = [c for c in A if all(c is not m[0] for m in matches)]
     un_b = [c for j, c in enumerate(B) if j not in used_b]
@@ -104,8 +105,8 @@ def _compare_pair(out, stype, tname, a_id, b_id, per_doc, spans, docs, window_m)
         out.findings.append(FindingDraft(
             "STRUCTURE_MATCH", f"structloc:{key_pair}",
             f"{tname}: {len(loc_diffs)} location reference(s) differ between {da} and {db}",
-            VERIFIED, "Location reference inconsistency", "MINOR",
-            "The same structures (matched by type within a {:g} m window) carry different design chainages:\n- ".format(window_m)
+            ANOMALY, "Potential location reference inconsistency", "MINOR",
+            "Candidate counterparts (matched by type within a {:g} m window) carry different design chainages:\n- ".format(window_m)
             + "\n- ".join(lines),
             "Matched structures should carry identical design chainages in every document.",
             "Confirm each structure's design chainage from the GAD / plan & profile and correct the summary tables.",
@@ -117,11 +118,11 @@ def _compare_pair(out, stype, tname, a_id, b_id, per_doc, spans, docs, window_m)
         if not sa or not sb:
             continue
         na, nb = _norm_span(sa.value_text), _norm_span(sb.value_text)
-        if na and nb and na != nb and abs((sa.normalized_value or 0) - (sb.normalized_value or 0)) > 0.05:
+        if na and nb and na != nb:
             out.findings.append(FindingDraft(
                 "STRUCTURE_MATCH", f"structspan:{key_pair}:{ca.normalized_value:.0f}",
                 f"{tname} at {fc(ca.normalized_value)}: span arrangement {sa.value_text} vs {sb.value_text}",
-                VERIFIED, "Bridge-dimension inconsistency", "MAJOR",
+                VERIFIED if ca.entity_key == cb.entity_key else ANOMALY, "Bridge-dimension inconsistency", "MAJOR",
                 f"{da} gives {sa.value_text} (= {sa.normalized_value:g} m) while {db} gives {sb.value_text} "
                 f"(= {sb.normalized_value:g} m) for the {tname.lower()} at {fc(ca.normalized_value)}.",
                 "Span arrangements of the same structure differ between documents.",

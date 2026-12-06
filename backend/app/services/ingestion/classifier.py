@@ -74,6 +74,11 @@ def revision_label(filename: str) -> str | None:
     return m.group(1).upper().replace(" ", "") if m else None
 
 
+def revision_number(label: str | None) -> int | None:
+    match = re.search(r"\d+", label or "")
+    return int(match.group()) if match else None
+
+
 def family_key(filename: str) -> str:
     """Filename stripped of revision tags/dates/extension, used to group revisions."""
     s = re.sub(r"\.[a-z0-9]+$", "", filename.lower())

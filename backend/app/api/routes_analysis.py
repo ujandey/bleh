@@ -156,7 +156,7 @@ class ReviewIn(BaseModel):
 
 @router.post("/findings/{finding_id}/review")
 def review_finding(finding_id: int, body: ReviewIn, db: Session = Depends(get_db), user: User = Depends(require_role("admin", "reviewer"))):
-    f = db.get(Finding, finding_id)
+    f = db.execute(select(Finding).where(Finding.id == finding_id).with_for_update()).scalar_one_or_none()
     if f is None:
         raise APIError(404, "not_found", "finding not found")
     if body.status in ("REJECTED", "RESOLVED") and not (body.comment or body.resolution):
@@ -216,7 +216,7 @@ def crossdoc_matrix(p: Project = Depends(get_project), db: Session = Depends(get
     if not run:
         return {"columns": [], "rows": []}
     res = db.execute(select(ValidationResult).where(ValidationResult.run_id == run.id, ValidationResult.check_family == "CROSS_DOC",
-                                                    ValidationResult.status.in_(["CONSISTENT", "INCONSISTENT"]))).scalars().all()
+                                                    ValidationResult.status.in_(["CONSISTENT", "INCONSISTENT", "REVIEW_REQUIRED"]))).scalars().all()
     findings = {f.id: f for f in db.execute(select(Finding).where(Finding.project_id == p.id)).scalars()}
     cols = set()
     rows = []
@@ -225,13 +225,13 @@ def crossdoc_matrix(p: Project = Depends(get_project), db: Session = Depends(get
         for s in r.details.get("sources", []):
             col = TYPES.get(s.get("doc_type") or "OTHER", TYPES["OTHER"]).label
             cols.add(col)
-            cells[col].append(s)
+            cells[col].append({**s, "page_no": s.get("page"), "location_ref": s.get("location")})
         key = r.check_key.split(":", 1)[1]
         entity, param = key.rsplit(":", 1)
         f = findings.get(r.finding_id)
         rows.append({"check_key": r.check_key, "parameter": param, "parameter_name": param_meta(param)["name"],
                      "entity": entity_label(entity), "status": r.status, "meci": r.details.get("meci"),
-                     "cells": cells, "finding": finding_brief(f) if f else None})
+                     "cells": cells, "note": r.details.get("note"), "finding": finding_brief(f) if f else None})
     rows.sort(key=lambda x: (x["status"] != "INCONSISTENT", x["parameter_name"]))
     order = ["DPR main report", "Technical schedule (contract schedule)", "Typical cross-section schedule", "Cost estimate / BOQ workbook",
              "Pavement design report", "Traffic survey report", "Presentation (summary)"]
@@ -329,7 +329,10 @@ def graph_view(p: Project = Depends(get_project), db: Session = Depends(get_db),
     allowed = set(edge_types.split(",")) if edge_types else None
     if focus is None:
         # default overview: findings + their directly affected parameters/entities (progressive expansion from here)
-        seeds = [k for k, n in nodes.items() if n.node_type == "finding" and n.attributes.get("severity") in ("CRITICAL", "MAJOR")][:25]
+        findings = [k for k, n in nodes.items() if n.node_type == "finding"]
+        seeds = sorted(findings, key=lambda k: (nodes[k].attributes.get("severity") not in ("CRITICAL", "MAJOR"), k))[:min(6, max_nodes)]
+        if not seeds:
+            seeds = sorted(k for k, n in nodes.items() if n.node_type in ("document", "entity"))[:min(6, max_nodes)]
         depth = 1
     else:
         if focus not in nodes:
@@ -349,11 +352,12 @@ def graph_view(p: Project = Depends(get_project), db: Session = Depends(get_db),
         nxt -= keep
         # do not explode through hub nodes (documents/project entity) on overview
         nxt = {x for x in nxt if not (nodes[x].node_type == "document" and focus is None)}
-        keep |= set(sorted(nxt, key=lambda x: ["finding", "parameter", "entity", "claim", "boq_item", "calculation", "assumption",
+        admitted = set(sorted(sorted(nxt), key=lambda x: ["finding", "parameter", "entity", "claim", "boq_item", "calculation", "assumption",
                                                 "rule", "document"].index(nodes[x].node_type) if nodes[x].node_type in
                                                 ("finding", "parameter", "entity", "claim", "boq_item", "calculation", "assumption", "rule", "document") else 9)
                     [: max(0, max_nodes - len(keep))])
-        frontier = nxt
+        keep |= admitted
+        frontier = admitted
     es = [{"source": e.source_key, "target": e.target_key, "type": e.edge_type} for e in edges
           if e.source_key in keep and e.target_key in keep and (allowed is None or e.edge_type in allowed)]
     hidden = {k: G.degree(k) - sum(1 for e in es if k in (e["source"], e["target"])) for k in keep}
@@ -414,10 +418,8 @@ def settings_view(db: Session = Depends(get_db)):
     except Exception:
         db_ok = False
     return {
-        "model": {"llm_provider": s.llm_provider, "llm_model": s.llm_model if s.llm_provider != "none" else None,
-                  "external_calls_allowed": s.llm_allow_external,
-                  "policy": "The core audit is deterministic. An LLM is optional, off by default, never decides compliance, and may "
-                            "only be enabled with explicit authorisation for non-confidential material."},
+        "model": {"llm_provider": "none", "external_calls_allowed": False,
+                  "policy": "This build uses deterministic extraction and checks. External model integration is pending."},
         "ocr": {"engine": s.ocr_engine, "available": ocr_available(), "min_confidence": s.ocr_min_confidence},
         "thresholds": {"meci_review_threshold": s.meci_review_threshold, "structure_match_window_m": s.structure_match_window_m,
                        "qdi_review_threshold": s.qdi_review_threshold, "risk_damping": s.risk_damping,

@@ -14,15 +14,15 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from rapidfuzz import fuzz
 
 from app.models import BOQItem, Document, ExtractedClaim, Page
 from app.services.extraction.xlsx import load_workbook_model
+from app.services.ingestion.classifier import revision_number
 from app.services.normalization.numbers import fmt_inr
+from app.services.normalization.units import unit_family
 from app.services.validation.common import claim_evidence, doc_label, fmt_value
 from app.services.validation.types import ANOMALY, CheckOutput, EvidenceDraft, FindingDraft, ResultDraft
 
-EPS = 1e-9
 JUSTIFICATION_RX = re.compile(r"change of scope|revised due to|revision note|justification|modified as per|as per (?:the )?(?:approval|comments)", re.I)
 
 
@@ -43,7 +43,7 @@ def scope_drift(old: dict[str, tuple[float, float]], new: dict[str, tuple[float,
     for k in old:
         if k not in new:
             lines.append({"key": k, "q0": old[k][0], "q1": None, "rate": old[k][1], "positive_exposure": 0.0, "status": "DELETED"})
-    return {"E_Q": e_q, "E_N": e_n, "C0": c0, "SDFE": (e_q + e_n) / (c0 + EPS), "lines": lines}
+    return {"E_Q": e_q, "E_N": e_n, "C0": c0, "SDFE": (e_q + e_n) / c0 if c0 > 0 else None, "lines": lines}
 
 
 def check_revisions(docs: dict[int, Document], claims: list[ExtractedClaim], items: list[BOQItem],
@@ -69,8 +69,11 @@ def check_revisions(docs: dict[int, Document], claims: list[ExtractedClaim], ite
     for key, ds in fam.items():
         if len(ds) < 2:
             continue
-        ds.sort(key=lambda d: (d.revision_label or "", d.created_at))
+        ds = [d for d in ds if revision_number(d.revision_label) is not None]
+        ds.sort(key=lambda d: (revision_number(d.revision_label), d.id))
         for d0, d1 in zip(ds, ds[1:]):
+            if revision_number(d0.revision_label) == revision_number(d1.revision_label):
+                continue
             _claim_revision(out, d0, d1, claims, docs, pages_text)
             _boq_revision(out, d0, d1, items, pages_text)
     return out
@@ -172,7 +175,7 @@ def _claim_revision(out, d0, d1, claims, docs, pages_text):
 
 
 def _key(it: BOQItem) -> str:
-    return (it.item_code or "") + "|" + re.sub(r"\s+", " ", it.description.lower())[:80]
+    return "|".join((it.item_code or "", re.sub(r"\s+", " ", it.description.lower())[:80], it.sheet.lower()))
 
 
 def _boq_revision(out, d0, d1, items, pages_text):
@@ -180,22 +183,27 @@ def _boq_revision(out, d0, d1, items, pages_text):
     i1 = [i for i in items if i.document_id == d1.id and i.quantity is not None]
     if not i0 or not i1:
         return
-    old = {_key(i): (i.quantity, i.rate or 0) for i in i0}
-    new = {}
-    for i in i1:
-        k = _key(i)
-        if k not in old:  # fuzzy match on description for renamed items
-            best = max(old, key=lambda ok: fuzz.token_set_ratio(ok, k))
-            if fuzz.token_set_ratio(best, k) >= 95:
-                k = best
-        new[k] = (i.quantity, i.rate or 0)
+    old_items, new_items = ({_key(i): i for i in group} for group in (i0, i1))
+    ambiguous = len(old_items) != len(i0) or len(new_items) != len(i1)
+    invalid_price = any(i.rate is None or i.rate < 0 or i.quantity < 0 or not unit_family(i.unit) for i in i0 + i1)
+    mismatched_units = any(old_items[k].unit.strip().lower() != new_items[k].unit.strip().lower()
+                           for k in old_items.keys() & new_items.keys()
+                           if old_items[k].unit and new_items[k].unit)
+    key = f"boqrev:{d0.id}:{d1.id}"
+    if ambiguous or invalid_price or mismatched_units:
+        out.results.append(ResultDraft("REVISION", key, "Comparable BOQ revision exposure", "NOT_ENOUGH_DATA",
+                                       {"ambiguous_items": ambiguous, "incomplete_or_signed_lines": invalid_price,
+                                        "mismatched_units": mismatched_units}))
+        return
+    old = {k: (i.quantity, i.rate) for k, i in old_items.items()}
+    new = {k: (i.quantity, i.rate) for k, i in new_items.items()}
     c0 = sum(q * p for q, p in old.values())
     res = scope_drift(old, new, c0)
     justified = bool(JUSTIFICATION_RX.search(pages_text.get(d1.id, "")))
-    key = f"boqrev:{d0.id}:{d1.id}"
     out.calculations.append({"calc_key": key, "calc_type": "SCOPE_DRIFT", "title": f"Scope drift {doc_label(d0)} → {doc_label(d1)}",
                              "method": "E_Q = Σ p·max(0, q1−q0); E_N = Σ p·q (new items); SDFE = (E_Q+E_N)/C0",
-                             "inputs": {"old_items": len(old), "new_items": len(new)}, "result": res, "assumptions": [],
+                             "inputs": {"old_items": len(old), "new_items": len(new)}, "result": res,
+                             "assumptions": ["Candidates are matched by sheet, item code and normalized description."],
                              "missing_inputs": [] if justified else ["change justification"], "qualifications": [
                                  "Exposure is the value of change requiring justification, not a financial loss."], "status": "COMPUTED"})
     news = [l for l in res["lines"] if l["status"] == "NEW"]
@@ -206,9 +214,11 @@ def _boq_revision(out, d0, d1, items, pages_text):
             "REVISION", key + ":new", f"{len(news)} new BOQ item(s) in {doc_label(d1)} not present in {doc_label(d0)}",
             ANOMALY, "Scope-extension exception", "MAJOR",
             "Items added in the later revision:\n- " + "\n- ".join(f"{l['key'].split('|')[1][:80]} — {l['q1']:,.2f} × Rs {l['rate']:,.2f} = {fmt_inr(l['q1'] * l['rate'])}" for l in news)
-            + f"\nE_N = {fmt_inr(res['E_N'])}; SDFE = {res['SDFE']:.2%} of the original BOQ value {fmt_inr(c0)}."
+            + f"\nE_N = {fmt_inr(res['E_N'])}. "
+            + (f"SDFE = {res['SDFE']:.2%} of the original BOQ value {fmt_inr(c0)}." if c0 > 0 else
+               "Exposure ratio unavailable without a positive original BOQ value.")
             + ("" if justified else " No change-of-scope justification or approval reference was found in the submitted revision."),
-            "Items appear in the revised BOQ that have no counterpart in the earlier revision.",
+            "Items have no exact sheet, item code and description match in the earlier revision.",
             "Obtain the change-of-scope justification and approval reference for each new item; confirm it is not already covered by an existing item.",
             calculation=res, financial_exposure_inr=res["E_N"], documents_examined=[doc_label(d0), doc_label(d1)],
             missing_evidence=[] if justified else ["change-of-scope approval reference"],

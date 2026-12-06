@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import traceback
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -19,13 +20,13 @@ from app.models import (
 from app.services.audit.hashchain import record_event
 from app.services.extraction.content import DocumentContent
 from app.services.extraction.office import extract_docx, extract_image, extract_kml, extract_pptx
-from app.services.extraction.pdf import extract_pdf
+from app.services.extraction.pdf import extract_pdf, serial_pdf_access
 from app.services.extraction.semantic import (
     ClaimDraft, extract_schedule_sums, extract_table_claims, extract_text_claims,
 )
 from app.services.extraction.semantic_xlsx import extract_workbook
 from app.services.extraction.xlsx import extract_csv, extract_xlsx, load_workbook_model
-from app.services.ingestion.classifier import TYPES, classify, family_key, revision_label
+from app.services.ingestion.classifier import TYPES, classify, family_key, revision_label, revision_number
 from app.services.ingestion.storage import store_path, store_stream
 
 log = get_logger(__name__)
@@ -79,12 +80,21 @@ def register_document(db: Session, project: Project, filename: str, stream=None,
                    source_reliability=cls.reliability, is_synthetic=is_synthetic or project.is_synthetic)
     db.add(doc)
     db.flush()
-    # revision tracking: same family in this project -> new revision supersedes the older one
-    prior = db.execute(select(Document).where(Document.project_id == project.id, Document.family_key == doc.family_key,
-                                              Document.id != doc.id).order_by(Document.created_at.desc())).scalars().first()
+    related = db.scalars(select(Document).where(Document.project_id == project.id, Document.family_key == doc.family_key,
+                                                  Document.id != doc.id)).all()
+    number = revision_number(doc.revision_label)
+    numbered = [(revision_number(d.revision_label), d) for d in related]
+    prior = max(((n, d) for n, d in numbered if n is not None and number is not None and n < number),
+                key=lambda pair: pair[0], default=None)
+    successor = min(((n, d) for n, d in numbered if n is not None and number is not None and n > number),
+                    key=lambda pair: pair[0], default=None)
     db.add(DocumentRevision(document_id=doc.id, revision_label=doc.revision_label, sha256=digest,
-                            supersedes_document_id=prior.id if prior else None,
-                            note="new upload in an existing document family" if prior else "first revision"))
+                            supersedes_document_id=prior[1].id if prior else None,
+                            note="Order inferred from explicit revision numbers" if prior else "No numbered predecessor identified"))
+    if successor and not any(n == number for n, _ in numbered):
+        successor_record = db.scalar(select(DocumentRevision).where(DocumentRevision.document_id == successor[1].id))
+        if successor_record:
+            successor_record.supersedes_document_id = doc.id
     record_event(db, "DOCUMENT_UPLOADED", {"document_id": doc.id, "filename": filename, "sha256": digest,
                                            "size_bytes": size, "doc_type": doc.doc_type}, actor=actor,
                  project_id=project.id, commit=False)
@@ -94,6 +104,11 @@ def register_document(db: Session, project: Project, filename: str, stream=None,
 
 def _extract(doc: Document, progress_cb) -> DocumentContent:
     p = Path(doc.storage_path)
+    if doc.file_format in ("xlsx", "pptx", "docx") or p.suffix.lower() == ".kmz":
+        with zipfile.ZipFile(p) as archive:
+            entries = archive.infolist()
+            if len(entries) > 50_000 or sum(entry.file_size for entry in entries) > 2 * 1024 ** 3:
+                raise IngestionError("Archive exceeds the local document processing limits")
     if doc.file_format == "pdf":
         return extract_pdf(p, doc.doc_type, progress_cb=progress_cb)
     if doc.file_format == "xlsx":
@@ -111,6 +126,7 @@ def _extract(doc: Document, progress_cb) -> DocumentContent:
     raise IngestionError(f"no extractor for {doc.file_format}")
 
 
+@serial_pdf_access
 def _locate_bboxes(doc: Document, drafts: list[ClaimDraft]) -> None:
     if doc.file_format != "pdf":
         return
@@ -124,7 +140,7 @@ def _locate_bboxes(doc: Document, drafts: list[ClaimDraft]) -> None:
                 hits = page.search_for(d.search_text.strip()[:60])
                 if not hits and d.raw_value:
                     hits = page.search_for(str(d.raw_value))
-                if hits:
+                if len(hits) == 1:
                     r = hits[0]
                     d.bbox = [round(r.x0, 1), round(r.y0, 1), round(r.x1, 1), round(r.y1, 1)]
             except Exception:
@@ -153,7 +169,6 @@ def process_document(db: Session, document_id: int, *, progress_hook=None) -> Do
         # idempotent re-processing
         for model in (ExtractedClaim, ExtractedTable, Page, BOQItem, ReviewQueueItem):
             db.execute(delete(model).where(model.document_id == doc.id))
-        db.execute(delete(EvidenceReference).where(EvidenceReference.document_id == doc.id))
         db.flush()
         for p in content.pages:
             db.add(Page(document_id=doc.id, page_no=p.page_no, label=p.label, width=p.width, height=p.height,
@@ -188,8 +203,6 @@ def process_document(db: Session, document_id: int, *, progress_hook=None) -> Do
             xc, boq_drafts, xlsx_summary = extract_workbook(wb, doc.filename)
             drafts.extend(xc)
         _locate_bboxes(doc, drafts)
-        progress(1.0)
-
         for d in drafts:
             claim = ExtractedClaim(
                 project_id=doc.project_id, document_id=doc.id, page_no=d.page_no, bbox=d.bbox,

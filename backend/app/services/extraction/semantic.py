@@ -179,7 +179,7 @@ def extract_text_claims(content: DocumentContent, doc_type: str | None = None) -
                 out.append(ClaimDraft("project", param, m.group(0)[:200], raw, val, "chainage", "m", page.page_no,
                                       "text.regex", 0.9, location_ref=_loc(content, page), precision=1.0,
                                       search_text=raw))
-        # proposed-configuration row: "116+670 (GJ/MH Border) 172+898 (Netrang Town) 56.228"
+        # Proposed-configuration rows can include location descriptions between the chainages.
         for m in re.finditer(r"(\d{3}\+\d{3})\s*\([^)]{2,40}\)\s*(\d{3}\+\d{3})\s*\([^)]{2,40}\)\s*(\d{1,3}\.\d{3})", flat):
             a, b = safe_parse_chainage(m.group(1)), safe_parse_chainage(m.group(2))
             ln = parse_number(m.group(3))

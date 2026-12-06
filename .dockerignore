@@ -1,0 +1,11 @@
+.git
+.venv
+.env
+var
+frontend/node_modules
+frontend/dist
+tests
+submissions
+sample_data
+documentation
+evaluation

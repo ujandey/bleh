@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[3]  # repository root (RAKSHAK/)
@@ -43,7 +44,7 @@ class Settings(BaseSettings):
     length_tolerance_m: float = 0.5
     cost_tolerance_inr: float = 1.0
     qdi_review_threshold: float = 0.02
-    risk_damping: float = 0.85
+    risk_damping: float = Field(default=0.85, ge=0, lt=1)
 
     # Demo users (role-based access in demo mode; see documentation/limitations.md)
     demo_mode: bool = True

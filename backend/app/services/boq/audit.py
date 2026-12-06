@@ -16,6 +16,7 @@ from pathlib import Path
 from rapidfuzz import fuzz
 
 from app.models import BOQItem, Document, ExtractedClaim
+from app.core.config import get_settings
 from app.services.extraction.xlsx import addr, cell_ref, load_workbook_model
 from app.services.normalization.numbers import fmt_inr
 from app.services.normalization.units import unit_family
@@ -50,22 +51,28 @@ def check_boq(items: list[BOQItem], docs: dict[int, Document]) -> CheckOutput:
                 it.arithmetic_status = "FAIL"
                 out.findings.append(FindingDraft(
                     "BOQ_ARITHMETIC", f"boqneg:{doc_id}:{it.sheet}:{it.row}", f"Negative quantity or rate in BOQ item ({it.sheet} row {it.row})",
-                    VERIFIED, "BOQ arithmetic error", "MAJOR",
+                    ANOMALY, "Signed BOQ line requires review", "MAJOR",
                     f"{dl} '{it.sheet}' row {it.row} ('{it.description[:80]}'): quantity {it.quantity:,.2f} {it.unit or ''} × rate "
                     f"{it.rate:,.2f} = {fmt_inr(it.quantity * it.rate)}. A negative BOQ quantity reduces the sub-estimate total; it "
                     "typically arises when a deduction (e.g. reused cut exceeding fill) is booked against a supply item instead of "
                     "being shown as surplus/disposal.",
-                    "BOQ quantities and rates must be non-negative; negative quantities silently net off cost.",
-                    "Re-derive the quantity; show surplus material as a separate disposal item rather than a negative supply quantity.",
-                    financial_exposure_inr=abs(it.quantity * it.rate),
+                    "A signed quantity or rate may represent a deduction or credit and changes how the BOQ total is interpreted.",
+                    "Check the measurement and pricing convention and obtain the supporting calculation and approval.",
                     evidence=[_xl_ev(doc, si, f"'{it.sheet}'!{it.cell_refs['quantity']}", it.description)], documents_examined=[dl]))
                 continue
             computed = it.quantity * it.rate
             it.computed_amount = computed
             if it.quantity == 0:
                 zero_by_sheet[it.sheet].append(it)
-            amt = it.amount if it.amount is not None else 0.0
-            tol = max(1.0, abs(computed) * 1e-9)
+            amt = it.amount
+            if amt is None:
+                it.arithmetic_status = "NOT_ENOUGH_DATA"
+                out.results.append(ResultDraft("BOQ_ARITHMETIC", f"boq:{doc_id}:{it.sheet}:{it.row}",
+                                               f"{it.sheet} item {it.item_no or it.row}", "NOT_ENOUGH_DATA",
+                                               {"quantity": it.quantity, "rate": it.rate, "computed": computed,
+                                                "reason": "No stated amount or cached formula result."}))
+                continue
+            tol = max(get_settings().cost_tolerance_inr, abs(computed) * 1e-9)
             if abs(amt - computed) <= tol:
                 it.arithmetic_status = "PASS"
                 out.results.append(ResultDraft("BOQ_ARITHMETIC", f"boq:{doc_id}:{it.sheet}:{it.row}",
@@ -79,11 +86,10 @@ def check_boq(items: list[BOQItem], docs: dict[int, Document]) -> CheckOutput:
                     VERIFIED, "BOQ arithmetic error", "MAJOR" if abs(amt - computed) >= 1e5 else "MINOR",
                     f"{dl} '{it.sheet}' row {it.row}: {it.quantity:,.3f} {it.unit or ''} × Rs {it.rate:,.2f} = {fmt_inr(computed)}, "
                     f"but the amount column shows {fmt_inr(amt)} (difference {fmt_inr(amt - computed)}).",
-                    "Amount must equal Quantity × Rate (tolerance Rs 1).", "Correct the amount (or the quantity/rate) and re-total the abstract.",
+                    f"Amount must equal Quantity × Rate (tolerance Rs {tol:g}).", "Correct the amount (or the quantity/rate) and re-total the abstract.",
                     conflicting_values=[{"label": "Quantity × Rate", "display": fmt_inr(computed)}, {"label": "Stated amount", "display": fmt_inr(amt)}],
                     calculation={"method": "amount = quantity × rate", "quantity": it.quantity, "rate": it.rate, "computed": computed,
                                  "stated": amt, "formula": it.amount_formula},
-                    financial_exposure_inr=abs(amt - computed),
                     evidence=[_xl_ev(doc, si, f"'{it.sheet}'!{it.cell_refs['amount']}", it.description)], documents_examined=[dl]))
 
         for sheet, zeros in zero_by_sheet.items():

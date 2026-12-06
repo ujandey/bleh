@@ -8,16 +8,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-import threading
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.models import AuditEvent
 
 GENESIS = "0" * 64
-_lock = threading.Lock()
 
 
 def canonical(event_type: str, actor: str, project_id: int | None, payload: dict[str, Any], seq: int) -> str:
@@ -34,18 +32,22 @@ def chain_hash(prev_hash: str, body: str) -> str:
 def record_event(db: Session, event_type: str, payload: dict[str, Any] | None = None, *,
                  actor: str = "system", project_id: int | None = None, commit: bool = True) -> AuditEvent:
     payload = payload or {}
-    with _lock:
-        last = db.execute(select(AuditEvent).order_by(AuditEvent.seq.desc()).limit(1)).scalar_one_or_none()
-        seq = (last.seq + 1) if last else 1
-        prev = last.hash if last else GENESIS
-        body = canonical(event_type, actor, project_id, payload, seq)
-        ev = AuditEvent(seq=seq, project_id=project_id, event_type=event_type, actor=actor, payload=payload,
-                        prev_hash=prev, hash=chain_hash(prev, body))
-        db.add(ev)
-        if commit:
-            db.commit()
-        else:
-            db.flush()
+    # The lock must cover the caller's transaction, including commit=False.
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(text("LOCK TABLE audit_events IN SHARE ROW EXCLUSIVE MODE"))
+    else:
+        db.execute(text("UPDATE audit_events SET seq = seq WHERE 1 = 0"))
+    last = db.execute(select(AuditEvent).order_by(AuditEvent.seq.desc()).limit(1)).scalar_one_or_none()
+    seq = (last.seq + 1) if last else 1
+    prev = last.hash if last else GENESIS
+    body = canonical(event_type, actor, project_id, payload, seq)
+    ev = AuditEvent(seq=seq, project_id=project_id, event_type=event_type, actor=actor, payload=payload,
+                    prev_hash=prev, hash=chain_hash(prev, body))
+    db.add(ev)
+    if commit:
+        db.commit()
+    else:
+        db.flush()
     return ev
 
 

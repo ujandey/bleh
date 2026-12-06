@@ -6,7 +6,7 @@ import math
 import re
 import zipfile
 from pathlib import Path
-from xml.etree import ElementTree as ET
+from defusedxml import ElementTree as ET
 
 from app.services.extraction.content import DocumentContent, PageData, TableData, TextBlock
 from app.services.extraction.ocr import ocr_image_bytes
