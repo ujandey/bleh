@@ -1,0 +1,76 @@
+{
+  "_note": "RAKSHAK rule library. Requirement VALUES are read at run time from the submitted contract schedule (document-declared) or from the design files; RAKSHAK does not reproduce IRC/MoRTH clause text. 'review_status' states what has and has not been verified.",
+  "rules": [
+    {
+      "rule_key": "SB-UNDERPASS-CLEARANCE",
+      "title": "Minimum vertical / horizontal clearance at vehicular underpasses (VUP, LVUP, SVUP)",
+      "standard_id": "Contract Schedule B (cites IRC:SP:84-2019)",
+      "clause_id": "Schedule B cl. 2.6.2 (cites cl. 2.10.2 of the Manual)",
+      "edition": "IRC:SP:84-2019 (as cited by the schedule)",
+      "effective_from": null, "superseded_on": null,
+      "domain": "structures", "project_stage": "DPR / bid documents", "geographic_applicability": "Project-specific (contract schedule)",
+      "source_document": "Technical Schedule B of the project (values read from its clearance table)",
+      "validation_logic": "For each VUP/LVUP/SVUP row: vertical clearance >= schedule value AND clear span >= schedule horizontal clearance",
+      "review_status": "CONTRACT REQUIREMENT VERIFIED FROM SUBMITTED SCHEDULE; IRC clause text NOT independently verified"
+    },
+    {
+      "rule_key": "SB-MIN-CRUST",
+      "title": "Main-carriageway flexible pavement layers not thinner than the schedule minimum crust",
+      "standard_id": "Contract Schedule B (pavement)", "clause_id": "Schedule B cl. 5.3.1 table",
+      "edition": "Project schedule", "effective_from": null, "superseded_on": null,
+      "domain": "pavement", "project_stage": "DPR / bid documents", "geographic_applicability": "Project-specific",
+      "source_document": "Technical Schedule B (minimum crust thickness table)",
+      "validation_logic": "design-report and BOQ layer thickness >= schedule minimum, per layer",
+      "review_status": "CONTRACT REQUIREMENT VERIFIED FROM SUBMITTED SCHEDULE"
+    },
+    {
+      "rule_key": "SB-MIN-DESIGN-TRAFFIC",
+      "title": "Main-carriageway pavement designed for at least the schedule minimum design traffic (MSA)",
+      "standard_id": "Contract Schedule B (pavement)", "clause_id": "Schedule B cl. 5.2.2",
+      "edition": "Project schedule", "effective_from": null, "superseded_on": null,
+      "domain": "pavement", "project_stage": "DPR", "geographic_applicability": "Project-specific",
+      "source_document": "Technical Schedule B", "validation_logic": "pavement design report MSA >= schedule minimum MSA",
+      "review_status": "CONTRACT REQUIREMENT VERIFIED FROM SUBMITTED SCHEDULE"
+    },
+    {
+      "rule_key": "SB-DESIGN-SPEED-80",
+      "title": "Improved curves designed for at least the schedule minimum design speed",
+      "standard_id": "Contract Schedule B (geometry)", "clause_id": "Schedule B cl. 2.3.1 (curve improvement table remarks)",
+      "edition": "Project schedule", "effective_from": null, "superseded_on": null,
+      "domain": "geometry", "project_stage": "DPR", "geographic_applicability": "Project-specific",
+      "source_document": "Technical Schedule B + alignment curve report",
+      "validation_logic": "design speed of every horizontal curve in the curve report >= schedule minimum (80 km/h when stated)",
+      "review_status": "CONTRACT REQUIREMENT VERIFIED FROM SUBMITTED SCHEDULE"
+    },
+    {
+      "rule_key": "CURVE-DECLARED-MIN-RADIUS",
+      "title": "Horizontal curve radius not less than the minimum radius declared in the alignment design file",
+      "standard_id": "Design-file standard table (curve report states 'IRC SP73&84&87 Plain & Rolling')", "clause_id": "n/a (software table)",
+      "edition": "As configured in the design software", "effective_from": null, "superseded_on": null,
+      "domain": "geometry", "project_stage": "DPR", "geographic_applicability": "Plain & rolling terrain (as declared)",
+      "source_document": "Curve report workbook (HCR Data)",
+      "validation_logic": "Radius >= 'Minimum Radius' column for each curve row",
+      "review_status": "DOCUMENT-DECLARED MINIMUM; IRC table values NOT independently verified"
+    },
+    {
+      "rule_key": "STD-EDITION-CURRENCY",
+      "title": "Cited code editions vs RAKSHAK's curated edition registry and project date",
+      "standard_id": "All IRC citations found", "clause_id": "n/a",
+      "edition": "per citation", "effective_from": null, "superseded_on": null,
+      "domain": "general", "project_stage": "all", "geographic_applicability": "India",
+      "source_document": "knowledge_base/reference_metadata/standards.json",
+      "validation_logic": "edition year <= project reference year; flag if the registry lists a newer edition. Never returns PASS.",
+      "review_status": "REGISTRY CURATED BY RAKSHAK — REQUIRES VERIFICATION AGAINST IRC CATALOGUE"
+    },
+    {
+      "rule_key": "TOLL-PLAZA-SPACING",
+      "title": "Distance between consecutive toll plazas (document states < 60 km)",
+      "standard_id": "Statutory fee rules (not loaded)", "clause_id": "not verified",
+      "edition": null, "effective_from": null, "superseded_on": null,
+      "domain": "tolling", "project_stage": "DPR / PATSC", "geographic_applicability": "National Highways",
+      "source_document": "PATSC presentation statements",
+      "validation_logic": "Reports the stated spacing; the governing rule and its exceptions must be verified by the reviewer.",
+      "review_status": "RULE NOT VERIFIED — REVIEW REQUIRED ONLY"
+    }
+  ]
+}

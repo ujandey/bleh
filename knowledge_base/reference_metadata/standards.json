@@ -1,0 +1,13 @@
+{
+  "_note": "Curated by RAKSHAK for edition-currency screening only. Edition years are publication years as understood by the RAKSHAK team and MUST be verified against the official IRC publications catalogue before relying on them. Effective/supersession dates are not recorded here (unknown) — RAKSHAK therefore never returns PASS for code currency.",
+  "verified": false,
+  "standards": {
+    "IRC:37": {"title": "Guidelines for the Design of Flexible Pavements", "editions": [2001, 2012, 2018]},
+    "IRC:SP:84": {"title": "Manual of Specifications & Standards for Four Laning of Highways", "editions": [2014, 2019]},
+    "IRC:SP:87": {"title": "Manual of Specifications & Standards for Six Laning of Highways", "editions": [2013, 2019]},
+    "IRC:SP:30": {"title": "Manual on Economic Evaluation of Highway Projects in India", "editions": [2009, 2019]},
+    "IRC:SP:19": {"title": "Manual for Survey, Investigation and Preparation of Road Projects", "editions": [2001, 2020]},
+    "IRC:SP:59": {"title": "Guidelines for Use of Geosynthetics in Road Pavements and Associated Works", "editions": [2002, 2019]},
+    "IRC:SP:55": {"title": "Guidelines on Traffic Management in Work Zones", "editions": [2001, 2014]}
+  }
+}
