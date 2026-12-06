@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from app.api.deps import get_project
 from app.api.routes_analysis import router as analysis
 from app.api.routes_documents import router as documents
+from app.api.routes_engine import router as engine_routes
 from app.core.config import get_settings
 from app.database.session import SessionLocal, get_db, init_db
 from app.models import Document, ProcessingJob, Project, RuleVersion, TechnicalRule, User, ValidationRun
@@ -74,6 +75,7 @@ async def local_browser_boundary(request: Request, call_next):
 
 app.include_router(documents)
 app.include_router(analysis)
+app.include_router(engine_routes)
 
 
 @app.get("/api/projects/{project_id}/report.pdf")

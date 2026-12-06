@@ -1,0 +1,176 @@
+{
+ "synthetic": true,
+ "seed": 11,
+ "profile": "moderate",
+ "dpr_id": "DPR-SYN-0011",
+ "anomalies": [
+  {
+   "id": "A01",
+   "type": "near_duplicate",
+   "matches": [
+    {
+     "rule_id": "DUP-NEAR",
+     "location": "9.29"
+    }
+   ],
+   "exposure_inr": 2679093.5,
+   "note": "9.29 duplicates 9.08"
+  },
+  {
+   "id": "A02",
+   "type": "chainage_overlap",
+   "matches": [
+    {
+     "rule_id": "DUP-OVERLAP",
+     "location": "7.20"
+    }
+   ],
+   "exposure_inr": 108938265.23,
+   "note": "7.20 overlaps 7.10 by 12769 m"
+  },
+  {
+   "id": "A03",
+   "type": "scope_residual",
+   "matches": [
+    {
+     "rule_id": "SCOPE-RESIDUAL",
+     "location": "9.15"
+    }
+   ],
+   "exposure_inr": 24980.74,
+   "note": "reported quantity exceeds sanctioned by 19.747 with no approved change order"
+  },
+  {
+   "id": "A04",
+   "type": "unauthorised_scope",
+   "matches": [
+    {
+     "rule_id": "SCOPE-UNAUTH",
+     "location": "1.09"
+    }
+   ],
+   "exposure_inr": 123020.93,
+   "note": "new item with no change order"
+  },
+  {
+   "id": "A05",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "6.05"
+    }
+   ],
+   "exposure_inr": 1436192.8,
+   "note": "rate padded by 51%"
+  },
+  {
+   "id": "A06",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "6.34"
+    }
+   ],
+   "exposure_inr": 27141634.53,
+   "note": "rate padded by 39%"
+  },
+  {
+   "id": "A07",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "7.01"
+    }
+   ],
+   "exposure_inr": 34616753.01,
+   "note": "rate padded by 49%"
+  },
+  {
+   "id": "A08",
+   "type": "arithmetic_line",
+   "matches": [
+    {
+     "rule_id": "ARITH-LINE",
+     "location": "4.09"
+    }
+   ],
+   "exposure_inr": 986723.42,
+   "note": "amount != quantity x rate"
+  },
+  {
+   "id": "A09",
+   "type": "arithmetic_line",
+   "matches": [
+    {
+     "rule_id": "ARITH-LINE",
+     "location": "9.23"
+    }
+   ],
+   "exposure_inr": 84768.84,
+   "note": "amount != quantity x rate"
+  },
+  {
+   "id": "A10",
+   "type": "quantity_inflation",
+   "matches": [
+    {
+     "rule_id": "QTY-PLAUS",
+     "location": "3.01"
+    }
+   ],
+   "exposure_inr": 138829779.91,
+   "note": "wmm quantity inflated by 26%"
+  },
+  {
+   "id": "A11",
+   "type": "cross_doc_length",
+   "matches": [
+    {
+     "rule_id": "XDOC-CONFLICT",
+     "location": "length"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "length differs between DPR and revised estimate"
+  },
+  {
+   "id": "A12",
+   "type": "spec_violation",
+   "matches": [
+    {
+     "rule_id": "SPEC-LIMIT",
+     "location": "min_radius"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "min_radius = 180"
+  },
+  {
+   "id": "A13",
+   "type": "superseded_standard",
+   "matches": [
+    {
+     "rule_id": "STD-VERSION",
+     "location": "IRC:SP:84-2014"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "cites IRC:SP:84-2014 instead of IRC:SP:84-2019"
+  },
+  {
+   "id": "A14",
+   "type": "ineligible_awardee",
+   "matches": [
+    {
+     "rule_id": "TENDER-ELIGIBILITY",
+     "location": "NH-SYN-T-0011:Bidder B Infra (synthetic)"
+    }
+   ],
+   "exposure_inr": 10954200000.0,
+   "note": "awarded bidder below turnover criterion"
+  }
+ ]
+}

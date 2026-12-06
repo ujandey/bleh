@@ -1,0 +1,420 @@
+{
+ "synthetic": true,
+ "seed": 11,
+ "profile": "heavy",
+ "dpr_id": "DPR-SYN-0011",
+ "anomalies": [
+  {
+   "id": "A01",
+   "type": "near_duplicate",
+   "matches": [
+    {
+     "rule_id": "DUP-NEAR",
+     "location": "11.04"
+    }
+   ],
+   "exposure_inr": 11506629.52,
+   "note": "11.10 duplicates 11.04"
+  },
+  {
+   "id": "A02",
+   "type": "near_duplicate",
+   "matches": [
+    {
+     "rule_id": "DUP-NEAR",
+     "location": "2.14"
+    }
+   ],
+   "exposure_inr": 86601.07,
+   "note": "2.18 duplicates 2.14"
+  },
+  {
+   "id": "A03",
+   "type": "chainage_overlap",
+   "matches": [
+    {
+     "rule_id": "DUP-OVERLAP",
+     "location": "7.27"
+    }
+   ],
+   "exposure_inr": 34239857.49,
+   "note": "7.27 overlaps 7.09 by 7813 m"
+  },
+  {
+   "id": "A04",
+   "type": "chainage_overlap",
+   "matches": [
+    {
+     "rule_id": "DUP-OVERLAP",
+     "location": "7.28"
+    }
+   ],
+   "exposure_inr": 69621273.7,
+   "note": "7.28 overlaps 7.08 by 11570 m"
+  },
+  {
+   "id": "A05",
+   "type": "benford_block",
+   "matches": [
+    {
+     "rule_id": "BENFORD",
+     "location": "pack:benford"
+    },
+    {
+     "rule_id": "ROUND-SPIKE",
+     "location": "pack:round"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "87 fabricated round amounts with leading digits 5-9"
+  },
+  {
+   "id": "A06",
+   "type": "funding_head",
+   "matches": [
+    {
+     "rule_id": "SCOPE-FUNDING",
+     "location": "CO-09"
+    }
+   ],
+   "exposure_inr": 2368092.8,
+   "note": "utility shifting charged to Civil Works (Central)"
+  },
+  {
+   "id": "A07",
+   "type": "scope_residual",
+   "matches": [
+    {
+     "rule_id": "SCOPE-RESIDUAL",
+     "location": "7.22"
+    }
+   ],
+   "exposure_inr": 16941573.09,
+   "note": "reported quantity exceeds sanctioned by 291.817 with no approved change order"
+  },
+  {
+   "id": "A08",
+   "type": "scope_residual",
+   "matches": [
+    {
+     "rule_id": "SCOPE-RESIDUAL",
+     "location": "1.05"
+    }
+   ],
+   "exposure_inr": 2510121.34,
+   "note": "reported quantity exceeds sanctioned by 4913.521 with no approved change order"
+  },
+  {
+   "id": "A09",
+   "type": "unauthorised_scope",
+   "matches": [
+    {
+     "rule_id": "SCOPE-UNAUTH",
+     "location": "9.20"
+    }
+   ],
+   "exposure_inr": 521456.04,
+   "note": "new item with no change order"
+  },
+  {
+   "id": "A10",
+   "type": "unauthorised_scope",
+   "matches": [
+    {
+     "rule_id": "SCOPE-UNAUTH",
+     "location": "9.21"
+    }
+   ],
+   "exposure_inr": 454276.56,
+   "note": "new item with no change order"
+  },
+  {
+   "id": "A11",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "9.06"
+    }
+   ],
+   "exposure_inr": 3619483.36,
+   "note": "rate padded by 60%"
+  },
+  {
+   "id": "A12",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "9.07"
+    }
+   ],
+   "exposure_inr": 31346499.21,
+   "note": "rate padded by 63%"
+  },
+  {
+   "id": "A13",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "2.11"
+    }
+   ],
+   "exposure_inr": 2519458.89,
+   "note": "rate padded by 36%"
+  },
+  {
+   "id": "A14",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "9.12"
+    }
+   ],
+   "exposure_inr": 7884614.85,
+   "note": "rate padded by 50%"
+  },
+  {
+   "id": "A15",
+   "type": "rate_padding",
+   "matches": [
+    {
+     "rule_id": "RATE-DEV",
+     "location": "9.09"
+    }
+   ],
+   "exposure_inr": 3158991.12,
+   "note": "rate padded by 35%"
+  },
+  {
+   "id": "A16",
+   "type": "arithmetic_line",
+   "matches": [
+    {
+     "rule_id": "ARITH-LINE",
+     "location": "7.11"
+    }
+   ],
+   "exposure_inr": 7341874.22,
+   "note": "amount != quantity x rate"
+  },
+  {
+   "id": "A17",
+   "type": "arithmetic_line",
+   "matches": [
+    {
+     "rule_id": "ARITH-LINE",
+     "location": "6.01"
+    }
+   ],
+   "exposure_inr": 43403311.34,
+   "note": "amount != quantity x rate"
+  },
+  {
+   "id": "A18",
+   "type": "arithmetic_line",
+   "matches": [
+    {
+     "rule_id": "ARITH-LINE",
+     "location": "1.08"
+    }
+   ],
+   "exposure_inr": 80000000.0,
+   "note": "amount != quantity x rate"
+  },
+  {
+   "id": "A19",
+   "type": "quantity_inflation",
+   "matches": [
+    {
+     "rule_id": "QTY-PLAUS",
+     "location": "4.02"
+    }
+   ],
+   "exposure_inr": 311965411.35,
+   "note": "dbm quantity inflated by 34%"
+  },
+  {
+   "id": "A20",
+   "type": "arithmetic_total",
+   "matches": [
+    {
+     "rule_id": "ARITH-TOTAL",
+     "location": "total:Retaining Structures"
+    }
+   ],
+   "exposure_inr": 79030115.48,
+   "note": "section subtotal overstated"
+  },
+  {
+   "id": "A21",
+   "type": "arithmetic_percentage",
+   "matches": [
+    {
+     "rule_id": "ARITH-PCT",
+     "location": "pct:GST @ 18% on Grand Total"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "GST computed at 19.5%"
+  },
+  {
+   "id": "A22",
+   "type": "cost_escalation",
+   "matches": [
+    {
+     "rule_id": "COST-ESC",
+     "location": "project:cost_per_km"
+    }
+   ],
+   "exposure_inr": 8060072107.62,
+   "note": "current cost 60% above sanction"
+  },
+  {
+   "id": "A23",
+   "type": "cross_doc_length",
+   "matches": [
+    {
+     "rule_id": "XDOC-CONFLICT",
+     "location": "length"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "length differs between DPR and revised estimate"
+  },
+  {
+   "id": "A24",
+   "type": "cross_doc_cost",
+   "matches": [
+    {
+     "rule_id": "XDOC-CONFLICT",
+     "location": "total_project_cost"
+    }
+   ],
+   "exposure_inr": 576100000.0,
+   "note": "TPC in executive summary differs from cost chapter"
+  },
+  {
+   "id": "A25",
+   "type": "spec_violation",
+   "matches": [
+    {
+     "rule_id": "SPEC-LIMIT",
+     "location": "min_radius"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "min_radius = 180"
+  },
+  {
+   "id": "A26",
+   "type": "spec_violation",
+   "matches": [
+    {
+     "rule_id": "SPEC-LIMIT",
+     "location": "design_speed"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "design_speed = 60"
+  },
+  {
+   "id": "A27",
+   "type": "superseded_standard",
+   "matches": [
+    {
+     "rule_id": "STD-VERSION",
+     "location": "IRC:SP:84-2014"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "cites IRC:SP:84-2014 instead of IRC:SP:84-2019"
+  },
+  {
+   "id": "A28",
+   "type": "missing_bcr",
+   "matches": [
+    {
+     "rule_id": "COMPLETE-BCR",
+     "location": "section:economic_analysis"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "economic analysis chapter removed"
+  },
+  {
+   "id": "A29",
+   "type": "tender_order",
+   "matches": [
+    {
+     "rule_id": "TENDER-ORDER",
+     "location": "NH-SYN-T-0011:order"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "award date precedes tender issue"
+  },
+  {
+   "id": "A30",
+   "type": "ineligible_awardee",
+   "matches": [
+    {
+     "rule_id": "TENDER-ELIGIBILITY",
+     "location": "NH-SYN-T-0011:Bidder C Infra (synthetic)"
+    }
+   ],
+   "exposure_inr": 10687500000.0,
+   "note": "awarded bidder below turnover criterion"
+  },
+  {
+   "id": "A31",
+   "type": "award_deviation",
+   "matches": [
+    {
+     "rule_id": "TENDER-DEVIATION",
+     "location": "NH-SYN-T-0011:deviation"
+    }
+   ],
+   "exposure_inr": 2443700000.0,
+   "note": "award far above estimate"
+  },
+  {
+   "id": "A32",
+   "type": "short_bid_window",
+   "matches": [
+    {
+     "rule_id": "TENDER-SHORT-WINDOW",
+     "location": "NH-SYN-T-0011:window"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "bid window under 15 days"
+  },
+  {
+   "id": "A33",
+   "type": "single_bid",
+   "matches": [
+    {
+     "rule_id": "TENDER-SINGLE-BID",
+     "location": "NH-SYN-T-0011:single"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "only one bid received"
+  },
+  {
+   "id": "A34",
+   "type": "tender_unlinked",
+   "matches": [
+    {
+     "rule_id": "TENDER-UNLINKED",
+     "location": "NH-SYN-T-0011:link"
+    }
+   ],
+   "exposure_inr": null,
+   "note": "tender cites another DPR"
+  }
+ ]
+}

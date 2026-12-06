@@ -1,0 +1,697 @@
+{
+ "notice": "SYNTHETIC BENCHMARK \u2013 generated packs with injected anomalies; not real-world performance.",
+ "train_seeds": [
+  1
+ ],
+ "held_out_seeds": [
+  101,
+  102,
+  103,
+  104,
+  105,
+  106,
+  107,
+  108,
+  109,
+  110
+ ],
+ "held_out": {
+  "seeds": [
+   101,
+   102,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110
+  ],
+  "per_rule": {
+   "ARITH-LINE": {
+    "tp": 50,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "ARITH-PCT": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "ARITH-TOTAL": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "BENFORD": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "COMPLETE-BCR": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "COST-ESC": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DUP-NEAR": {
+    "tp": 29,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.9666666666666667,
+    "f1": 0.983050847457627
+   },
+   "DUP-OVERLAP": {
+    "tp": 30,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "QTY-PLAUS": {
+    "tp": 20,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "RATE-DEV": {
+    "tp": 71,
+    "fp": 0,
+    "fn": 9,
+    "precision": 1.0,
+    "recall": 0.8875,
+    "f1": 0.9403973509933775
+   },
+   "ROUND-SPIKE": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SCOPE-FUNDING": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SCOPE-RESIDUAL": {
+    "tp": 30,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SCOPE-UNAUTH": {
+    "tp": 30,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SPEC-LIMIT": {
+    "tp": 30,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "STD-VERSION": {
+    "tp": 20,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-DEVIATION": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-ELIGIBILITY": {
+    "tp": 20,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-ORDER": {
+    "tp": 11,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-SHORT-WINDOW": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-SINGLE-BID": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-UNLINKED": {
+    "tp": 10,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "XDOC-CONFLICT": {
+    "tp": 30,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "overall": {
+   "tp": 481,
+   "fp": 0,
+   "fn": 10,
+   "precision": 1.0,
+   "recall": 0.9796334012219959,
+   "f1": 0.9897119341563787
+  },
+  "clean_fp_per_pack": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "clean_fp_max": 0,
+  "ari": {
+   "clean": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "moderate": {
+    "mean": 89.11,
+    "min": 88.25,
+    "max": 89.69
+   },
+   "heavy": {
+    "mean": 99.66,
+    "min": 99.58,
+    "max": 99.75
+   }
+  },
+  "ari_ordering_holds": true,
+  "runtime_s": {
+   "mean": 0.249,
+   "max": 0.391
+  },
+  "grounding_acceptance_mean": 1.0
+ },
+ "train": {
+  "seeds": [
+   1
+  ],
+  "per_rule": {
+   "ARITH-LINE": {
+    "tp": 5,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "ARITH-PCT": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "ARITH-TOTAL": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "BENFORD": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666
+   },
+   "COMPLETE-BCR": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "COST-ESC": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DUP-NEAR": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "DUP-OVERLAP": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "QTY-PLAUS": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "RATE-DEV": {
+    "tp": 7,
+    "fp": 0,
+    "fn": 1,
+    "precision": 1.0,
+    "recall": 0.875,
+    "f1": 0.9333333333333333
+   },
+   "ROUND-SPIKE": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SCOPE-FUNDING": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SCOPE-RESIDUAL": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SCOPE-UNAUTH": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "SPEC-LIMIT": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "STD-VERSION": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-DEVIATION": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-ELIGIBILITY": {
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-ORDER": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-SHORT-WINDOW": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-SINGLE-BID": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "TENDER-UNLINKED": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "XDOC-CONFLICT": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "overall": {
+   "tp": 48,
+   "fp": 1,
+   "fn": 1,
+   "precision": 0.9795918367346939,
+   "recall": 0.9795918367346939,
+   "f1": 0.9795918367346939
+  },
+  "clean_fp_per_pack": [
+   1
+  ],
+  "clean_fp_max": 1,
+  "ari": {
+   "clean": {
+    "mean": 4.35,
+    "min": 4.35,
+    "max": 4.35
+   },
+   "moderate": {
+    "mean": 89.69,
+    "min": 89.69,
+    "max": 89.69
+   },
+   "heavy": {
+    "mean": 99.63,
+    "min": 99.63,
+    "max": 99.63
+   }
+  },
+  "ari_ordering_holds": true,
+  "runtime_s": {
+   "mean": 0.401,
+   "max": 0.633
+  },
+  "grounding_acceptance_mean": 1.0
+ },
+ "ablation_rate_or": {
+  "overall": {
+   "tp": 490,
+   "fp": 36,
+   "fn": 1,
+   "precision": 0.9315589353612167,
+   "recall": 0.9979633401221996,
+   "f1": 0.9636184857423795
+  },
+  "RATE-DEV": {
+   "tp": 80,
+   "fp": 36,
+   "fn": 0,
+   "precision": 0.6896551724137931,
+   "recall": 1.0,
+   "f1": 0.8163265306122449
+  },
+  "clean_fp_max": 3
+ },
+ "ablation_llm_extraction": {
+  "overall": {
+   "tp": 481,
+   "fp": 0,
+   "fn": 10,
+   "precision": 1.0,
+   "recall": 0.9796334012219959,
+   "f1": 0.9897119341563787
+  },
+  "grounding_acceptance_mean": 1.0
+ },
+ "hallucination_test": {
+  "llm_facts_accepted": 0,
+  "rejected_candidates": 198
+ },
+ "failures": [
+  {
+   "seed": 103,
+   "profile": "moderate",
+   "ari": 88.25,
+   "fp": [],
+   "misses": [
+    "rate_padding@6.05: rate padded by 48%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 104,
+   "profile": "moderate",
+   "ari": 88.25,
+   "fp": [],
+   "misses": [
+    "rate_padding@1.07: rate padded by 37%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 104,
+   "profile": "heavy",
+   "ari": 99.63,
+   "fp": [],
+   "misses": [
+    "near_duplicate@1.14: 1.14 duplicates 1.08"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 107,
+   "profile": "moderate",
+   "ari": 88.25,
+   "fp": [],
+   "misses": [
+    "rate_padding@9.19: rate padded by 37%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 107,
+   "profile": "heavy",
+   "ari": 99.63,
+   "fp": [],
+   "misses": [
+    "rate_padding@6.01: rate padded by 43%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 108,
+   "profile": "heavy",
+   "ari": 99.63,
+   "fp": [],
+   "misses": [
+    "rate_padding@6.20: rate padded by 41%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 109,
+   "profile": "heavy",
+   "ari": 99.63,
+   "fp": [],
+   "misses": [
+    "rate_padding@6.27: rate padded by 40%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 110,
+   "profile": "moderate",
+   "ari": 88.25,
+   "fp": [],
+   "misses": [
+    "rate_padding@9.09: rate padded by 42%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  },
+  {
+   "seed": 110,
+   "profile": "heavy",
+   "ari": 99.58,
+   "fp": [],
+   "misses": [
+    "rate_padding@6.06: rate padded by 48%",
+    "rate_padding@9.20: rate padded by 37%"
+   ],
+   "grounding": {
+    "candidates": 14,
+    "accepted": 14,
+    "rejected": 0,
+    "acceptance_rate": 1.0,
+    "by_method": {
+     "rule": 14,
+     "llm": 0
+    }
+   }
+  }
+ ],
+ "elapsed_s": 29.0
+}

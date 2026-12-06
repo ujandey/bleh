@@ -1,0 +1,18 @@
+# Assumptions
+
+Decisions taken where the brief was ambiguous, each chosen as the most defensible option.
+
+1. **Product and repository.** The brief describes "DPR Sentinel" in a new `dpr-sentinel/` layout. A working RAKSHAK prototype (document workspace, OCR, Schedule-B compliance) already existed in this repository, and the team's project is RAKSHAK. The audit engine was therefore built *inside* RAKSHAK: `backend/app/engine/` for the engine, `synth/`, `samples/`, `evaluation/` (the brief's `eval/`) and repo-root docs. The earlier workspace remains at `#/workspace`.
+2. **Research report.** `deep-research-report.md` was not present in the workspace. Its key points were taken from Section 1 of the build brief. CAG figures are quoted only as given there, labelled "as cited in the research report", with a pointer to verify them against the CAG PDFs.
+3. **Rate test combination (5.3).** "Also compute the robust z … and flag if |z| > 3.5" can be read as OR or AND. Both were evaluated on held-out seeds. AND (both benchmarks must agree when ≥ 5 comparables exist) gave precision 1.000 and recall 0.980; OR gave precision 0.932, recall 0.998 and 3 false positives on a clean pack. AND is the default; `rate_combine: "or"` is configurable.
+4. **Benford decision rule (5.10).** A finding needs n ≥ 100, χ² > 15.507 and MAD > 0.015. Nigrini's MAD bands are calibrated for large samples, so at n ≈ 150 a conforming sample can fall in the "non-conformity" band on its own.
+5. **ARI weights.** Severity weights were scaled (HIGH ≈ 0.21–0.28, MEDIUM ≈ 0.14–0.18, LOW ≈ 0.05–0.10) so the noisy-OR does not saturate after a handful of findings. With weights near 0.5–0.8 every dirty pack scored ≈ 100.
+6. **Quantity model (5.16).** Bituminous layers span the paved width; granular layers span the granular width (paved + 2 × extension); prime and tack coats are 1000·W per km; edge-line marking is 4 lines × 1000 m per km. The edge-line row exists because, without a length-only measure, per-type lengths are not identifiable (the width columns are nearly collinear).
+7. **Exposure.** An ineligible awardee's exposure is the full award value (the contract is at risk). A near-duplicate's exposure is the smaller line's amount. An overlap's exposure is the overlapped fraction of the later line.
+8. **Funding-head rules** (utility shifting / land acquisition not chargeable to civil-works heads) are illustrative configuration in `cag_failure_modes.json`, to be confirmed against the actual sanction order.
+9. **Tender thresholds.** The ±15 % award band and the 21-day minimum bid window are illustrative screening values, not quoted procurement rules. The turnover multiple k is always read from the document.
+10. **Standards registry.** Edition years come from the team's understanding; effective dates are set to 1 January of the publication year as placeholders (ILLUSTRATIVE).
+11. **Synthetic rates.** A clean synthetic rate is another draw from the same illustrative market as the comparable rates (± 2 %). Padding adds 35–65 %.
+12. **Real pack scope.** For NH-753B the engine reads the Draft DPR main report, the PATSC summary deck (text) and the `Abs*` abstract and RECAP sheets of the R4 cost estimate. RECAP (HAM) and RECAP (EPC) are treated as different entities (procurement modes).
+13. **Identity.** As in the existing prototype, the reviewer role comes from a local client header (single-operator demo). A deployment would need a real identity provider.
+14. **Persistence.** Audit runs are kept in memory (they recompute in under a second). Reviewer decisions persist in `var/engine.sqlite`, and the ledger in `var/engine_ledger.jsonl`.

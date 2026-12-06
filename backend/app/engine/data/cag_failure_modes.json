@@ -1,0 +1,52 @@
+{
+  "_note": "Failure modes and figures are AS CITED IN THE RESEARCH REPORT supplied with the build brief. Verify every figure against the original CAG PDFs before quoting it. RAKSHAK links findings to these modes for context only; a link is not an allegation.",
+  "modes": {
+    "CAG-DPR-CREDIBILITY": {
+      "title": "Project advanced without a credible DPR or cost-benefit analysis",
+      "citation": "CAG Report No. 19 of 2023 (Bharatmala Pariyojana Phase-I), as cited in the research report",
+      "verify": "Verify against the original CAG report PDF."
+    },
+    "CAG-DUE-DILIGENCE": {
+      "title": "DPR not appraised with due diligence; executed specification drifts from the DPR",
+      "citation": "CAG Report No. 19 of 2023, as cited in the research report",
+      "verify": "Verify against the original CAG report PDF."
+    },
+    "CAG-MISSING-BCR": {
+      "title": "Benefit-Cost Ratio / economic analysis missing from the DPR",
+      "citation": "CAG Report No. 7 of 2025 (Madhya Pradesh roads), as cited in the research report",
+      "verify": "Verify against the original CAG report PDF."
+    },
+    "CAG-INELIGIBLE-CHARGE": {
+      "title": "Central funds charged for ineligible items (the report cites about Rs 3.18 Cr on utility/land shifting)",
+      "citation": "As cited in the research report; verify against the original CAG report PDF",
+      "verify": "Verify against the original CAG report PDF."
+    },
+    "CAG-COST-ESCALATION": {
+      "title": "Cost escalation against the sanctioned cost (the report cites Rs 23.89 Cr/km vs Rs 13.98 Cr/km)",
+      "citation": "CAG Report No. 19 of 2023, as cited in the research report",
+      "verify": "Verify against the original CAG report PDF."
+    },
+    "CAG-AWARD-INTEGRITY": {
+      "title": "Award without an approved DPR, or award to an ineligible bidder",
+      "citation": "As cited in the research report (Bharatmala Phase-I findings)",
+      "verify": "Verify against the original CAG report PDF."
+    },
+    "ESTIMATE-QUALITY": {
+      "title": "Estimate quality: arithmetic, duplication, rate and quantity errors in the BOQ",
+      "citation": "RAKSHAK estimate-quality category (not a CAG-cited figure)",
+      "verify": "Tool-defined category."
+    }
+  },
+  "funding_head_rules": {
+    "_label": "ILLUSTRATIVE configuration – confirm against the project's sanction order and the applicable funding guidelines",
+    "rules": [
+      {"nature": "utility shifting", "ineligible_heads": ["Civil Works (Central)", "Main Carriageway"], "expected_head": "Utility Shifting (Pre-construction)"},
+      {"nature": "land acquisition", "ineligible_heads": ["Civil Works (Central)", "Main Carriageway"], "expected_head": "Land Acquisition (Pre-construction)"}
+    ]
+  },
+  "escalation_case": {
+    "label": "As cited in the research report; verify against CAG Report 19/2023",
+    "sanctioned_cr_per_km": 13.98,
+    "current_cr_per_km": 23.89
+  }
+}

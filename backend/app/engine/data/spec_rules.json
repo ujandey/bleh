@@ -1,0 +1,11 @@
+{
+  "_label": "Schema + illustrative rules. Every rule below is UNVERIFIED – confirm against the official code before use. Threshold values are placeholders chosen to exercise the checker; they are not quoted from IRC/MoRTH. Project-specific limits should be loaded from the project's own contract schedule (as RAKSHAK's document workspace does for Schedule B).",
+  "schema": {"id": "str", "attribute": "str", "operator": "<= | >= | between", "threshold": "number", "threshold_high": "number (between only)", "unit": "str", "standard": "str", "clause": "str", "effective_from": "YYYY-MM-DD | null", "source_quote": "str", "status": "str"},
+  "rules": [
+    {"id": "SPEC-CW-WIDTH", "attribute": "carriageway_width", "operator": ">=", "threshold": 7.0, "unit": "m", "standard": "Illustrative rule (source to be confirmed)", "clause": "UNVERIFIED", "effective_from": null, "source_quote": "", "status": "UNVERIFIED – confirm against the official code before use"},
+    {"id": "SPEC-DESIGN-SPEED", "attribute": "design_speed", "operator": ">=", "threshold": 80, "unit": "km/h", "standard": "Illustrative rule (source to be confirmed)", "clause": "UNVERIFIED", "effective_from": null, "source_quote": "", "status": "UNVERIFIED – confirm against the official code before use"},
+    {"id": "SPEC-GRADIENT", "attribute": "max_gradient", "operator": "<=", "threshold": 3.3, "unit": "%", "standard": "Illustrative rule (source to be confirmed)", "clause": "UNVERIFIED", "effective_from": null, "source_quote": "", "status": "UNVERIFIED – confirm against the official code before use"},
+    {"id": "SPEC-ROW", "attribute": "row_width", "operator": ">=", "threshold": 45, "unit": "m", "standard": "Illustrative rule (source to be confirmed)", "clause": "UNVERIFIED", "effective_from": null, "source_quote": "", "status": "UNVERIFIED – confirm against the official code before use"},
+    {"id": "SPEC-RADIUS", "attribute": "min_radius", "operator": ">=", "threshold": 230, "unit": "m", "standard": "Illustrative rule (source to be confirmed)", "clause": "UNVERIFIED", "effective_from": null, "source_quote": "", "status": "UNVERIFIED – confirm against the official code before use"}
+  ]
+}

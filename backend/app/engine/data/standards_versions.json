@@ -1,0 +1,12 @@
+{
+  "_label": "ILLUSTRATIVE – edition years as understood by the RAKSHAK team; effective dates are set to 1 January of the publication year as a placeholder. Verify every entry against the official IRC publications catalogue.",
+  "standards": {
+    "IRC:37":    {"title": "Guidelines for the Design of Flexible Pavements", "editions": [{"year": 2001, "effective_from": "2001-01-01"}, {"year": 2012, "effective_from": "2012-01-01"}, {"year": 2018, "effective_from": "2018-01-01"}]},
+    "IRC:SP:84": {"title": "Manual of Specifications & Standards for Four Laning of Highways", "editions": [{"year": 2014, "effective_from": "2014-01-01"}, {"year": 2019, "effective_from": "2019-01-01"}]},
+    "IRC:SP:87": {"title": "Manual of Specifications & Standards for Six Laning of Highways", "editions": [{"year": 2013, "effective_from": "2013-01-01"}, {"year": 2019, "effective_from": "2019-01-01"}]},
+    "IRC:SP:30": {"title": "Manual on Economic Evaluation of Highway Projects in India", "editions": [{"year": 2009, "effective_from": "2009-01-01"}, {"year": 2019, "effective_from": "2019-01-01"}]},
+    "IRC:SP:19": {"title": "Manual for Survey, Investigation and Preparation of Road Projects", "editions": [{"year": 2001, "effective_from": "2001-01-01"}, {"year": 2020, "effective_from": "2020-01-01"}]},
+    "IRC:SP:59": {"title": "Guidelines for Use of Geosynthetics in Road Pavements and Associated Works", "editions": [{"year": 2002, "effective_from": "2002-01-01"}, {"year": 2019, "effective_from": "2019-01-01"}]},
+    "IRC:SP:55": {"title": "Guidelines on Traffic Management in Work Zones", "editions": [{"year": 2001, "effective_from": "2001-01-01"}, {"year": 2014, "effective_from": "2014-01-01"}]}
+  }
+}

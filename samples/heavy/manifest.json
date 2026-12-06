@@ -1,0 +1,25 @@
+{
+ "name": "Synthetic Corridor SYN-11: 4-laning from Km 0+000 to Km 50+343",
+ "provenance": "SYNTHETIC",
+ "label": "SYNTHETIC DEMONSTRATION DATA - NOT A REAL PROJECT",
+ "seed": 11,
+ "profile": "heavy",
+ "dpr_id": "DPR-SYN-0011",
+ "files": [
+  "dpr_report.pdf",
+  "boq_sanctioned.xlsx",
+  "revised_estimate.xlsx"
+ ],
+ "geometry_truth": {
+  "types": [
+   {
+    "name": "TCS-A",
+    "length_km": 34.616
+   },
+   {
+    "name": "TCS-B",
+    "length_km": 15.727
+   }
+  ]
+ }
+}

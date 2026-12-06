@@ -1,0 +1,5 @@
+/* Cascade order: legacy workspace styles < Tailwind theme < Tailwind utilities (no preflight). */
+@layer legacy, theme, utilities;
+@import "./style.css" layer(legacy);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);

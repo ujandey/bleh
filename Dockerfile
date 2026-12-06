@@ -8,11 +8,14 @@ RUN npm run build
 FROM python:3.12-slim
 WORKDIR /app
 RUN useradd --create-home --uid 10001 rakshak
-COPY backend/requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt
+COPY backend/requirements.txt backend/requirements-llm.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.txt -r /tmp/requirements-llm.txt
 COPY backend/ backend/
 COPY knowledge_base/ knowledge_base/
 COPY scripts/ scripts/
+COPY synth/ synth/
+COPY samples/ samples/
+COPY evaluation/ evaluation/
 COPY alembic.ini ./
 COPY --from=web /build/dist frontend/dist
 RUN mkdir -p /app/var && chown -R rakshak /app/var

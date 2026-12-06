@@ -50,7 +50,7 @@ def test_reviewer_browser_workflow(tmp_path):
             page = browser.new_page(viewport={"width":1440,"height":1000},accept_downloads=True)
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
-            page.goto(url)
+            page.goto(url + "/#/workspace")
             expect(page.get_by_role("heading",name="The engineering integrity layer for India’s highways.")).to_be_visible()
             page.get_by_role("button",name="Start new DPR audit").click()
             page.get_by_label("Project name").fill("Browser audit")

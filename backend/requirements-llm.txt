@@ -1,0 +1,2 @@
+# Optional: LLM-assisted extraction (never required; offline rules always run). Set RAKSHAK_LLM_PROVIDER=anthropic.
+anthropic>=0.40

@@ -4,8 +4,9 @@ import {Activity, ArrowDownToLine, ArrowLeft, ArrowRight, Calculator, ChartNoAxe
 import {api, count, type Dashboard, type Evidence, type Project, type Role, type Row, getRole} from './api'
 import {Compliance, CrossDoc, Explorer, FindingDialog, Findings, GraphView, Integrity, Quantity} from './Analysis'
 import {Documents} from './Documents'
+import {Sentinel} from './Sentinel'
 import {Badge, Empty, ErrorLine, FindingsTable, Json, Modal, Panel, Table, useData} from './ui'
-import './style.css'
+import './app.css'
 
 const navigation = [
   ['dashboard','Overview', LayoutDashboard], ['documents','Documents', FileStack], ['explorer','Engineering data', ChartNoAxesCombined], ['crossdoc','Cross-document checks', GitCompareArrows], ['compliance','Technical compliance', ClipboardCheck], ['quantity','Quantity & BOQ', Calculator], ['integrity','Integrity & scope', ShieldCheck], ['graph','Provenance graph', Network], ['findings','Findings & review', TriangleAlert], ['report','Audit report', ArrowDownToLine], ['settings','Settings & methodology', Settings2],
@@ -55,9 +56,9 @@ function App() {
   }
   const shared = {base,tick,open,source}
   return <div className={route.id ? 'app-shell' : 'landing'}>
-    {route.id ? <aside className="sidebar"><a href="#" aria-label="RAKSHAK project entry"><Brand/></a><a className="back" href="#"><ArrowLeft size={16}/> All projects</a><p className="nav-label">PROJECT WORKSPACE</p>
+    {route.id ? <aside className="sidebar"><a href="#/workspace" aria-label="RAKSHAK project entry"><Brand/></a><a className="back" href="#/workspace"><ArrowLeft size={16}/> All projects</a><p className="nav-label">PROJECT WORKSPACE</p>
     <nav aria-label="Audit workspace">{navigation.map(([key,label,Icon]) => <a key={key} aria-current={route.view===key?'page':undefined} href={'#/'+route.id+'/'+key}><Icon size={17}/>{label}</a>)}</nav>
-    <div className="sidebar-footer"><span className="live-dot"/> Local review environment</div></aside> : <header className="landing-top"><Brand/><span><span className="live-dot"/> Local review environment</span></header>}
+    <div className="sidebar-footer"><span className="live-dot"/> Local review environment</div></aside> : <header className="landing-top"><a href="#/engine" aria-label="Back to the audit engine"><Brand/></a><span><span className="live-dot"/> Local review environment</span></header>}
     <main>
     {!route.id ? <><section className="hero"><div><p className="eyebrow">NATIONAL HIGHWAY DPR REVIEW</p><h1>The engineering integrity layer<br className="desktop"/> for India’s highways.</h1><p>Verify technical schedules, quantities and changes against the submitted documents. Trace each observation to its source before recording a decision.</p><button className="primary" onClick={() => create(true)} disabled={!writable}><Plus size={18}/> Start new DPR audit <ArrowRight size={17}/></button></div><Workflow className="hero-mark" aria-hidden="true"/></section>
     <section className="project-list"><header><div><p className="eyebrow">AUDIT WORKSPACE</p><h2>Projects</h2></div><label>Local role <RoleSelect role={role} change={v => {setRole(v);refresh()}}/></label></header><ErrorLine message={projects.error}/>
@@ -75,7 +76,7 @@ function App() {
       {route.view === 'integrity' && <Integrity {...shared}/>}
       {route.view === 'graph' && <GraphView key={route.id} {...shared}/>}
       {route.view === 'findings' && <Findings {...shared}/>}
-      {route.view === 'settings' && <Settings id={route.id} role={role} tick={tick} change={v => {setRole(v);refresh()}} deleted={() => {refresh();location.hash=''}}/>}
+      {route.view === 'settings' && <Settings id={route.id} role={role} tick={tick} change={v => {setRole(v);refresh()}} deleted={() => {refresh();location.hash='#/workspace'}}/>}
       {route.view === 'report' && <Panel title="Evidence-backed audit report" action={<a className="primary" href={'/api'+base+'/report.pdf'}><ArrowDownToLine size={17}/> Export PDF</a>}><div className="inset"><p>{summary.data?.documents.processed ?? 0} processed documents · {summary.data?.findings.total ?? 0} observations</p><p>The PDF includes project scope, validation methodology, source references, calculations and recorded reviewer decisions.</p></div></Panel>}
       </div></>}
     </main>
@@ -119,4 +120,10 @@ function Settings({id,role,tick,change,deleted}:{id:number;role:Role;tick:number
     {role==='admin' && <Panel title="Project data deletion"><div className="inset"><button className="danger" onClick={() => setConfirm(true)}>Delete project</button></div></Panel>}
     {confirm && <Modal title="Delete project permanently" close={() => setConfirm(false)}><div className="dialog-body"><p>This removes uploaded project files and extracted data. Audit events remain.</p><button className="danger" onClick={async () => {try {await api('/projects/'+id,{method:'DELETE'});deleted()} catch(err) {setError((err as Error).message);setConfirm(false)}}}>Confirm deletion</button></div></Modal>}</>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+function isEngine() {return !location.hash || location.hash === '#' || location.hash === '#/' || location.hash.startsWith('#/engine')}
+function Root() {
+  const [engine, setEngine] = useState(isEngine)
+  useEffect(() => {const f = () => setEngine(isEngine()); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f)}, [])
+  return engine ? <Sentinel/> : <App/>
+}
+createRoot(document.getElementById('root')!).render(<Root/>)

@@ -1,5 +1,19 @@
+# Zero-setup demo:   docker compose up --build   ->  http://127.0.0.1:8000  ("Load sample DPR")
+# Uses SQLite inside the container. For PostgreSQL use:  docker compose --profile postgres up --build
 services:
+  app:
+    build: .
+    ports:
+      - 127.0.0.1:8000:8000
+    environment:
+      RAKSHAK_OCR_ENGINE: none
+      RAKSHAK_LLM_PROVIDER: ${RAKSHAK_LLM_PROVIDER:-none}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+    volumes:
+      - localfiles:/app/var
   database:
+    profiles: ["postgres"]
     image: postgres:17
     environment:
       POSTGRES_DB: rakshak
@@ -7,20 +21,15 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U rakshak -d rakshak"]
-      interval: 4s
-      timeout: 4s
-      retries: 15
-  app:
+  app-postgres:
+    profiles: ["postgres"]
     build: .
     environment:
       RAKSHAK_DATABASE_URL: postgresql+psycopg://rakshak:${POSTGRES_PASSWORD}@database/rakshak
-    depends_on:
-      database:
-        condition: service_healthy
+      RAKSHAK_OCR_ENGINE: none
+    depends_on: [database]
     ports:
-      - 127.0.0.1:8000:8000
+      - 127.0.0.1:8001:8000
     volumes:
       - localfiles:/app/var
 volumes:

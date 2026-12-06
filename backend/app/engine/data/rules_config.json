@@ -1,0 +1,243 @@
+{
+ "_note": "Severity weights s_i in [0,1] (scaled so that the noisy-OR ARI does not saturate after a handful of findings), base confidence and thresholds per rule. All thresholds are configurable heuristics, tuned on the TRAIN seed only (see evaluation/RESULTS.md).",
+ "rules": {
+  "ARITH-LINE": {
+   "check": "5.2 BOQ arithmetic",
+   "severity": "MEDIUM",
+   "weight": 0.158,
+   "confidence": 0.95,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "ARITH-TOTAL": {
+   "check": "5.2 BOQ arithmetic",
+   "severity": "MEDIUM",
+   "weight": 0.175,
+   "confidence": 0.95,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "ARITH-PCT": {
+   "check": "5.2 BOQ arithmetic",
+   "severity": "MEDIUM",
+   "weight": 0.158,
+   "confidence": 0.9,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "RATE-DEV": {
+   "check": "5.3 Rate benchmarking",
+   "severity": "MEDIUM",
+   "weight": 0.175,
+   "confidence": 0.7,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "XDOC-CONFLICT": {
+   "check": "5.4 Cross-document",
+   "severity": "HIGH",
+   "weight": 0.21,
+   "confidence": 0.85,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "DUP-NEAR": {
+   "check": "5.5 Duplicates",
+   "severity": "MEDIUM",
+   "weight": 0.175,
+   "confidence": 0.7,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "DUP-OVERLAP": {
+   "check": "5.5 Chainage overlap",
+   "severity": "HIGH",
+   "weight": 0.21,
+   "confidence": 0.75,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "SCOPE-RESIDUAL": {
+   "check": "5.6 Change-order integrity",
+   "severity": "HIGH",
+   "weight": 0.21,
+   "confidence": 0.85,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "SCOPE-UNAUTH": {
+   "check": "5.6 Change-order integrity",
+   "severity": "HIGH",
+   "weight": 0.227,
+   "confidence": 0.85,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "SCOPE-FUNDING": {
+   "check": "5.6 Funding head",
+   "severity": "HIGH",
+   "weight": 0.245,
+   "confidence": 0.8,
+   "cag": "CAG-INELIGIBLE-CHARGE"
+  },
+  "COST-ESC": {
+   "check": "5.7 Cost-per-km escalation",
+   "severity": "HIGH",
+   "weight": 0.21,
+   "confidence": 0.9,
+   "cag": "CAG-COST-ESCALATION"
+  },
+  "COMPLETE-MISSING": {
+   "check": "5.8 Mandatory content",
+   "severity": "MEDIUM",
+   "weight": 0.14,
+   "confidence": 0.75,
+   "cag": "CAG-DPR-CREDIBILITY"
+  },
+  "COMPLETE-BCR": {
+   "check": "5.8 Mandatory content",
+   "severity": "HIGH",
+   "weight": 0.28,
+   "confidence": 0.8,
+   "cag": "CAG-MISSING-BCR"
+  },
+  "STD-VERSION": {
+   "check": "5.9 Standards applicability",
+   "severity": "LOW",
+   "weight": 0.105,
+   "confidence": 0.8,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "BENFORD": {
+   "check": "5.10 Benford screening",
+   "severity": "LOW",
+   "weight": 0.087,
+   "confidence": 0.5,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "ROUND-SPIKE": {
+   "check": "5.10 Round-number screening",
+   "severity": "LOW",
+   "weight": 0.07,
+   "confidence": 0.5,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "SPEC-LIMIT": {
+   "check": "5.13 Spec compliance",
+   "severity": "HIGH",
+   "weight": 0.193,
+   "confidence": 0.7,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "CUSTOM-RULE": {
+   "check": "5.14 Custom rule",
+   "severity": "MEDIUM",
+   "weight": 0.158,
+   "confidence": 0.7,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "TENDER-ORDER": {
+   "check": "5.15 Tender integrity",
+   "severity": "HIGH",
+   "weight": 0.262,
+   "confidence": 0.9,
+   "cag": "CAG-AWARD-INTEGRITY"
+  },
+  "TENDER-DEVIATION": {
+   "check": "5.15 Tender integrity",
+   "severity": "MEDIUM",
+   "weight": 0.158,
+   "confidence": 0.85,
+   "cag": "CAG-AWARD-INTEGRITY"
+  },
+  "TENDER-ELIGIBILITY": {
+   "check": "5.15 Tender integrity",
+   "severity": "HIGH",
+   "weight": 0.28,
+   "confidence": 0.85,
+   "cag": "CAG-AWARD-INTEGRITY"
+  },
+  "TENDER-SINGLE-BID": {
+   "check": "5.15 Tender integrity",
+   "severity": "MEDIUM",
+   "weight": 0.14,
+   "confidence": 0.9,
+   "cag": "CAG-AWARD-INTEGRITY"
+  },
+  "TENDER-SHORT-WINDOW": {
+   "check": "5.15 Tender integrity",
+   "severity": "LOW",
+   "weight": 0.105,
+   "confidence": 0.85,
+   "cag": "CAG-AWARD-INTEGRITY"
+  },
+  "TENDER-UNLINKED": {
+   "check": "5.15 Tender integrity",
+   "severity": "HIGH",
+   "weight": 0.245,
+   "confidence": 0.9,
+   "cag": "CAG-AWARD-INTEGRITY"
+  },
+  "QTY-PLAUS": {
+   "check": "5.16 Quantity plausibility",
+   "severity": "MEDIUM",
+   "weight": 0.175,
+   "confidence": 0.75,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "QTY-RECON": {
+   "check": "5.16 Quantity reconstruction",
+   "severity": "MEDIUM",
+   "weight": 0.158,
+   "confidence": 0.65,
+   "cag": "CAG-DUE-DILIGENCE"
+  },
+  "ARITH-REF": {
+   "check": "5.2 BOQ arithmetic",
+   "severity": "MEDIUM",
+   "weight": 0.158,
+   "confidence": 0.95,
+   "cag": "ESTIMATE-QUALITY"
+  },
+  "ARITH-ZERO-RATE": {
+   "check": "5.2 BOQ arithmetic",
+   "severity": "MEDIUM",
+   "weight": 0.14,
+   "confidence": 0.8,
+   "cag": "ESTIMATE-QUALITY"
+  }
+ },
+ "thresholds": {
+  "arith_abs_inr": 0.5,
+  "arith_rel": 0.005,
+  "rate_deviation": 0.2,
+  "rate_robust_z": 3.5,
+  "rate_min_comparables": 5,
+  "contradiction_eps": {
+   "length": 0.005,
+   "cost": 0.01,
+   "width": 0.01,
+   "speed": 0.0,
+   "default": 0.01
+  },
+  "entity_fuzzy": 90,
+  "dup_cosine": 0.85,
+  "dup_qty_delta": 0.05,
+  "scope_eps": 0.01,
+  "escalation": 0.25,
+  "escalation_ladder": [
+   [
+    0.25,
+    "MEDIUM"
+   ],
+   [
+    0.5,
+    "HIGH"
+   ]
+  ],
+  "benford_min_n": 100,
+  "benford_chi2_crit": 15.507,
+  "benford_mad_nonconform": 0.015,
+  "round_spike_ratio": 3.0,
+  "tender_deviation_band": 0.15,
+  "tender_min_window_days": 21,
+  "qty_tolerance": 0.1,
+  "recon_length_tolerance": 0.05,
+  "rate_combine": "and"
+ },
+ "_threshold_notes": {
+  "tender_min_window_days": "ILLUSTRATIVE screening threshold, not a quoted procurement rule.",
+  "tender_deviation_band": "ILLUSTRATIVE screening band, configurable."
+ }
+}
